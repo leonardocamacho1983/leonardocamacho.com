@@ -1,12 +1,14 @@
 ---
 export const prerender = false;
 
+import crypto from "node:crypto";
 import { getLaunchHomeCopy } from "@/components/launch/copy";
 import LanguageSwitcher from "@/components/launch/LanguageSwitcher.astro";
 import type { LaunchImageAsset, LaunchVariant } from "@/components/launch/types";
 import V1 from "@/components/launch/variants/V1.astro";
 import V2 from "@/components/launch/variants/V2.astro";
 import V3 from "@/components/launch/variants/V3.astro";
+import { trackGrowthEvent } from "@/lib/analytics/growth";
 import FlowLayout from "@/layouts/FlowLayout.astro";
 import { mapHtmlLang } from "@/lib/format";
 import { getLaunchPosts } from "@/lib/launch-posts";
@@ -95,6 +97,13 @@ const pickVariant = (): LaunchVariant => {
 const variantParam = parseVariant(Astro.url.searchParams.get("v"));
 const variantCookie = parseVariant(Astro.cookies.get("exp_launch_home_variant")?.value);
 const variant = variantParam || variantCookie || pickVariant();
+const launchAnonCookieName = "exp_launch_home_anon_id";
+const parseAnonId = (value: string | undefined): string | null => {
+  const normalized = (value || "").trim();
+  return /^[a-z0-9-]{16,64}$/i.test(normalized) ? normalized : null;
+};
+const anonIdFromCookie = parseAnonId(Astro.cookies.get(launchAnonCookieName)?.value);
+const launchAnonId = anonIdFromCookie || crypto.randomUUID();
 
 if (!variantParam && !variantCookie) {
   Astro.cookies.set("exp_launch_home_variant", variant, {
@@ -105,12 +114,33 @@ if (!variantParam && !variantCookie) {
     httpOnly: false,
   });
 }
+if (!anonIdFromCookie) {
+  Astro.cookies.set(launchAnonCookieName, launchAnonId, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+    sameSite: "lax",
+    secure: Astro.url.protocol === "https:",
+    httpOnly: true,
+  });
+}
 
 const localeLinkSuffix = variantParam ? `?v=${variant}` : "";
 
 const launchPath = `/${locale}/launch`;
 const archivePath = `/${locale}/launch/archive`;
 const homePath = `/${locale}`;
+try {
+  await trackGrowthEvent("launch_home_view", {
+    locale,
+    path: launchPath,
+    source: `launch_home_${variant}`,
+    surface_type: "launch_home",
+    variant,
+    anonymous_id: `launch_anon:${launchAnonId}`,
+  });
+} catch {
+  // Never fail page rendering due to analytics delivery.
+}
 const launchAlternates = LOCALES.map((item) => ({
   hrefLang: mapHtmlLang(item.key),
   href: `/${item.key}/launch`,
@@ -239,6 +269,8 @@ const description = copy.subtitle;
       if (!root) return;
 
       const baseProps = {
+        analytics_domain: "growth",
+        analytics_channel: "client",
         surface_type: "launch_home",
         variant,
         locale,
@@ -250,7 +282,15 @@ const description = copy.subtitle;
         window.lcTrack(eventName, { ...baseProps, ...props });
       };
 
-      track("launch_home_view");
+      let launchViewTracked = false;
+      const trackLaunchView = () => {
+        if (launchViewTracked || typeof window.lcTrack !== "function") return;
+        launchViewTracked = true;
+        track("launch_home_view");
+      };
+
+      trackLaunchView();
+      window.addEventListener("lc:analytics-ready", trackLaunchView, { once: true });
 
       const ensureErrorNode = (form) => {
         let errorNode = form.parentElement?.querySelector("[data-launch-form-error]");

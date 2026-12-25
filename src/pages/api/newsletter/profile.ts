@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { buildAnalyticsDistinctId } from "@/lib/analytics/distinct-id";
 import { trackGrowthEvent } from "@/lib/analytics/growth";
 import { localizedPath } from "@/lib/locales";
 import { updateKitProfile } from "@/lib/newsletter/kit";
@@ -45,11 +46,12 @@ export const POST: APIRoute = async ({ request }) => {
   const localeFromForm = parseLocale(getFormValue(formData, "locale"));
   const state = getFormValue(formData, "state");
   const payload = verifyNewsletterStateToken(state);
+  const localePath = `/${localeFromForm}/newsletter/thanks`;
 
   if (!payload) {
     await trackGrowthSafely("newsletter_profile_failed", {
       locale: localeFromForm,
-      path: `/${localeFromForm}/newsletter/thanks`,
+      path: localePath,
       source: "newsletter_profile",
       surface_type: "confirmed",
       reason: "invalid_state",
@@ -58,12 +60,18 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const ip = getClientIp(request.headers);
+  const analyticsDistinctId = buildAnalyticsDistinctId(payload.email);
+  const trackingBase = {
+    locale: payload.locale,
+    source: "newsletter_profile",
+    surface_type: "confirmed",
+    analytics_distinct_id: analyticsDistinctId,
+  };
+
   if (isRateLimited(`newsletter:profile:${ip}:${payload.email}`, 12, 5 * 60_000)) {
     await trackGrowthSafely("newsletter_profile_failed", {
-      locale: payload.locale,
+      ...trackingBase,
       path: localizedPath(payload.locale, "writing"),
-      source: "newsletter_profile",
-      surface_type: "confirmed",
       reason: "rate_limited",
     });
     return redirectTo(buildThanksPath(payload.locale, "rate-limited", state));
@@ -87,19 +95,15 @@ export const POST: APIRoute = async ({ request }) => {
       customerImpactMonthly,
     });
     await trackGrowthSafely("newsletter_profile_saved", {
-      locale: payload.locale,
+      ...trackingBase,
       path: localizedPath(payload.locale, "writing"),
-      source: "newsletter_profile",
-      surface_type: "confirmed",
     });
     return redirectTo(`${localizedPath(payload.locale, "writing")}?profile=saved`);
   } catch (error) {
     console.error("[newsletter/profile] Profile update failed", error);
     await trackGrowthSafely("newsletter_profile_failed", {
-      locale: payload.locale,
+      ...trackingBase,
       path: localizedPath(payload.locale, "writing"),
-      source: "newsletter_profile",
-      surface_type: "confirmed",
       reason: "profile_error",
     });
     return redirectTo(buildThanksPath(payload.locale, "profile-error", state));

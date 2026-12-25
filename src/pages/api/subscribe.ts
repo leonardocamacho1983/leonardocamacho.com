@@ -1,6 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { buildAnalyticsDistinctId } from '@/lib/analytics/distinct-id';
 import { trackGrowthEvent } from '@/lib/analytics/growth';
 import type { LocaleKey } from '@/lib/locales';
 import { isKitConfigured, subscribeToKit } from '@/lib/newsletter/kit';
@@ -87,13 +88,18 @@ export const POST: APIRoute = async ({ request }) => {
   const normalizedLocale = normalizeLocale(locale);
   const resolvedPath = requestedPath || inferPath(request, normalizedLocale);
   const surfaceType = mapSourceToSurface(source);
+  const analyticsDistinctId = buildAnalyticsDistinctId(email);
+  const trackingBase = {
+    locale: normalizedLocale,
+    path: resolvedPath,
+    source,
+    surface_type: surfaceType,
+    ...(analyticsDistinctId ? { analytics_distinct_id: analyticsDistinctId } : {}),
+  };
 
   if (!isValidEmail(email)) {
     await trackGrowthSafely('newsletter_subscribe_failed', {
-      locale: normalizedLocale,
-      path: resolvedPath,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: 'invalid_email',
     });
     return new Response(JSON.stringify({ error: 'Valid email required' }), { status: 400 });
@@ -101,29 +107,18 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!isKitConfigured()) {
     await trackGrowthSafely('newsletter_subscribe_failed', {
-      locale: normalizedLocale,
-      path: resolvedPath,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: 'service_unavailable',
     });
     return new Response(JSON.stringify({ error: 'Service unavailable' }), { status: 503 });
   }
 
-  await trackGrowthSafely('newsletter_subscribe_attempt', {
-    locale: normalizedLocale,
-    path: resolvedPath,
-    source,
-    surface_type: surfaceType,
-  });
+  await trackGrowthSafely('newsletter_subscribe_attempt', trackingBase);
   const ip = getClientIp(request.headers);
 
   if (isRateLimited(`launch:subscribe:${ip}:${email}`, 8, 60_000)) {
     await trackGrowthSafely('newsletter_subscribe_failed', {
-      locale: normalizedLocale,
-      path: resolvedPath,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: 'rate_limited',
     });
     return new Response(JSON.stringify({ error: 'Too many requests' }), { status: 429 });
@@ -146,10 +141,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     await trackGrowthSafely('newsletter_subscribe_success', {
-      locale: normalizedLocale,
-      path: resolvedPath,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
     });
 
     return new Response(
@@ -159,10 +151,7 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (error) {
     console.error('[api/subscribe] Subscribe error:', error);
     await trackGrowthSafely('newsletter_subscribe_failed', {
-      locale: normalizedLocale,
-      path: resolvedPath,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: 'server_error',
     });
     return new Response(JSON.stringify({ error: 'Server error' }), { status: 500 });

@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { buildAnalyticsDistinctId } from "@/lib/analytics/distinct-id";
 import { trackGrowthEvent } from "@/lib/analytics/growth";
 import {
   createNewsletterStateToken,
@@ -98,34 +99,29 @@ export const POST: APIRoute = async ({ request }) => {
   const variant = variantFromForm || variantFromSource;
   const path = sanitizePath(payload?.path || "") || `/${locale}`;
   const surfaceType = mapSourceToSurface(source);
-
-  await trackGrowthSafely("newsletter_subscribe_attempt", {
+  const analyticsDistinctId = buildAnalyticsDistinctId(email);
+  const trackingBase = {
     locale,
     path,
     source,
     surface_type: surfaceType,
     variant,
-  });
+    ...(analyticsDistinctId ? { analytics_distinct_id: analyticsDistinctId } : {}),
+  };
+
+  await trackGrowthSafely("newsletter_subscribe_attempt", trackingBase);
 
   if (!isValidEmail(email)) {
     await trackGrowthSafely("newsletter_subscribe_failed", {
-      locale,
-      path,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: "invalid_email",
-      variant,
     });
     return redirectTo(buildThanksPath(locale, "invalid-email", source));
   }
   if (!isKitConfigured() || !hasNewsletterStateTokenSecret()) {
     await trackGrowthSafely("newsletter_subscribe_failed", {
-      locale,
-      path,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: "service_unavailable",
-      variant,
     });
     return redirectTo(buildThanksPath(locale, "service-unavailable", source));
   }
@@ -133,12 +129,8 @@ export const POST: APIRoute = async ({ request }) => {
   const ip = getClientIp(request.headers);
   if (isRateLimited(`newsletter:subscribe:${ip}:${email}`, 8, 60_000)) {
     await trackGrowthSafely("newsletter_subscribe_failed", {
-      locale,
-      path,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: "rate_limited",
-      variant,
     });
     return redirectTo(buildThanksPath(locale, "rate-limited", source));
   }
@@ -160,11 +152,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     await trackGrowthSafely("newsletter_subscribe_success", {
-      locale,
-      path,
-      source,
-      surface_type: surfaceType,
-      variant,
+      ...trackingBase,
     });
 
     const state = createNewsletterStateToken({ email, locale });
@@ -172,12 +160,8 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (error) {
     console.error("[newsletter/subscribe] Subscription failed", error);
     await trackGrowthSafely("newsletter_subscribe_failed", {
-      locale,
-      path,
-      source,
-      surface_type: surfaceType,
+      ...trackingBase,
       reason: "subscribe_error",
-      variant,
     });
     return redirectTo(buildThanksPath(locale, "subscribe-error", source));
   }

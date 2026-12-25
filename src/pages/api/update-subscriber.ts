@@ -1,6 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { buildAnalyticsDistinctId } from '@/lib/analytics/distinct-id';
 import { trackGrowthEvent } from '@/lib/analytics/growth';
 import { isKitConfigured, updateKitProfileBySubscriberId } from '@/lib/newsletter/kit';
 import {
@@ -73,11 +74,16 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'subscriber_id required' }), { status: 400 });
   }
 
+  const trackingBase = {
+    source: 'confirmed_profile',
+    surface_type: 'confirmed',
+    path: '/confirmed',
+    analytics_distinct_id: buildAnalyticsDistinctId(subscriberId),
+  };
+
   if (!updateToken) {
     await trackGrowthSafely('newsletter_profile_failed', {
-      source: 'confirmed_profile',
-      surface_type: 'confirmed',
-      path: '/confirmed',
+      ...trackingBase,
       reason: 'missing_update_token',
     });
     return new Response(JSON.stringify({ error: 'update_token required' }), { status: 400 });
@@ -85,9 +91,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!isKitConfigured() || !hasNewsletterStateTokenSecret()) {
     await trackGrowthSafely('newsletter_profile_failed', {
-      source: 'confirmed_profile',
-      surface_type: 'confirmed',
-      path: '/confirmed',
+      ...trackingBase,
       reason: 'service_unavailable',
     });
     return new Response(JSON.stringify({ error: 'Service unavailable' }), { status: 503 });
@@ -96,9 +100,7 @@ export const POST: APIRoute = async ({ request }) => {
   const ip = getClientIp(request.headers);
   if (isRateLimited(`newsletter:update:${ip}:${subscriberId}`, 20, 60_000)) {
     await trackGrowthSafely('newsletter_profile_failed', {
-      source: 'confirmed_profile',
-      surface_type: 'confirmed',
-      path: '/confirmed',
+      ...trackingBase,
       reason: 'rate_limited',
     });
     return new Response(JSON.stringify({ error: 'Too many requests' }), { status: 429 });
@@ -107,9 +109,7 @@ export const POST: APIRoute = async ({ request }) => {
   const verifiedToken = verifySubscriberUpdateToken(updateToken, subscriberId);
   if (!verifiedToken) {
     await trackGrowthSafely('newsletter_profile_failed', {
-      source: 'confirmed_profile',
-      surface_type: 'confirmed',
-      path: '/confirmed',
+      ...trackingBase,
       reason: 'invalid_token',
     });
     return new Response(JSON.stringify({ error: 'Invalid token' }), { status: 403 });
@@ -126,18 +126,14 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     await trackGrowthSafely('newsletter_profile_saved', {
-      source: 'confirmed_profile',
-      surface_type: 'confirmed',
-      path: '/confirmed',
+      ...trackingBase,
     });
 
     return new Response(JSON.stringify({ success: true }), { status: 200 });
   } catch (error) {
     console.error('[api/update-subscriber] Update error:', error);
     await trackGrowthSafely('newsletter_profile_failed', {
-      source: 'confirmed_profile',
-      surface_type: 'confirmed',
-      path: '/confirmed',
+      ...trackingBase,
       reason: 'server_error',
     });
     return new Response(JSON.stringify({ error: 'Server error' }), { status: 500 });
