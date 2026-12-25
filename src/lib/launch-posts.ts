@@ -34,7 +34,9 @@ export const getLaunchPosts = (posts: PostCardDTO[]): PostCardDTO[] => {
 
     return dedupePosts([
       ...flagship,
-      ...(launchWindowCurated.length > 0 ? launchWindowCurated : launchWindowRemainder),
+      // A featured essay leads the list without displacing the other published essays.
+      ...launchWindowCurated,
+      ...launchWindowRemainder,
     ]);
   }
 

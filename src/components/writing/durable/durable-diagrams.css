@@ -1,0 +1,446 @@
+#lc-ensaio-capa article > figure.durable-figure {
+  max-width: 792px;
+  margin: clamp(43px, 6.9cqw, 68px) auto;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#lc-ensaio-capa .durable-figure .controls {
+  order: 1;
+}
+#lc-ensaio-capa .durable-figure .frame {
+  container-type: inline-size;
+}
+#lc-ensaio-capa .durable-figure .frame > svg,
+#lc-ensaio-capa .durable-figure .pair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+#lc-ensaio-capa .lc-essay-invest {
+  display: block;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  fill: var(--fig-ink, #1a1710);
+  text-anchor: middle;
+}
+#lc-ensaio-capa .lc-essay-invest .minor {
+  fill: var(--fig-sub, #5c5849);
+  font-size: 12px;
+}
+#lc-ensaio-capa .lc-essay-invest .label {
+  fill: var(--fig-sub, #5c5849);
+  font-size: 11px;
+  letter-spacing: 1.55px;
+}
+#lc-ensaio-capa .lc-essay-invest .line {
+  stroke: var(--fig-sub, #5c5849);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+#lc-ensaio-capa .lc-essay-invest .feedback {
+  stroke: var(--fig-wine, #6e2535);
+  stroke-width: 1.6;
+}
+#lc-ensaio-capa .lc-essay-invest .node {
+  fill: none;
+  stroke: var(--fig-rule, #b9b3a4);
+  stroke-width: 1.1;
+}
+#lc-ensaio-capa .lc-essay-invest .rule {
+  fill: var(--fig-wine, #6e2535);
+}
+#lc-ensaio-capa .lc-essay-invest .rule rect {
+  fill: currentColor;
+  fill-opacity: 0.035;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  color: var(--fig-wine, #6e2535);
+}
+#lc-ensaio-capa .lc-essay-invest .small {
+  display: none;
+}
+@container (max-width:535px) {
+  #lc-ensaio-capa .lc-essay-invest {
+    aspect-ratio: 352/376;
+    font-size: 15px;
+  }
+  #lc-ensaio-capa .lc-essay-invest .wide {
+    display: none;
+  }
+  #lc-ensaio-capa .lc-essay-invest .small {
+    display: inline;
+  }
+  #lc-ensaio-capa .lc-essay-invest .drawing {
+    transform: scale(1.931818);
+  }
+  #lc-ensaio-capa .lc-essay-invest .node {
+    width: 149px;
+    x: -74.5px;
+  }
+  #lc-ensaio-capa .lc-essay-invest .rule {
+    transform: translate(176px, 40px);
+  }
+  #lc-ensaio-capa .lc-essay-invest .rule rect {
+    width: 302px;
+    x: -151px;
+  }
+  #lc-ensaio-capa .lc-essay-invest .current {
+    transform: translate(95px, 138px);
+  }
+  #lc-ensaio-capa .lc-essay-invest .option {
+    transform: translate(257px, 138px);
+  }
+  #lc-ensaio-capa .lc-essay-invest .practice {
+    transform: translate(95px, 228px);
+  }
+  #lc-ensaio-capa .lc-essay-invest .trials {
+    transform: translate(257px, 228px);
+  }
+  #lc-ensaio-capa .lc-essay-invest .known {
+    transform: translate(95px, 318px);
+  }
+  #lc-ensaio-capa .lc-essay-invest .unknown {
+    transform: translate(257px, 318px);
+  }
+}
+#lc-ensaio-capa .durable-figure .lineart {
+  color: var(--fig-ink);
+  font-size: 15px;
+}
+#lc-ensaio-capa .durable-figure .lineart text {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+#lc-ensaio-capa .durable-figure .lineart .em {
+  font-weight: 600;
+}
+#lc-ensaio-capa .durable-figure .lineart .idx {
+  font-family: var(--serif);
+  font-weight: 500;
+}
+#lc-ensaio-capa .durable-figure .inside {
+  font: 500 clamp(15px, 2.6cqw, 19px)/1.45 var(--sans);
+  text-align: center;
+  text-wrap: balance;
+  max-width: 34em;
+  margin: 0 auto 15px;
+}
+#lc-ensaio-capa .durable-figure .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  margin-top: 18px;
+  position: relative;
+}
+#lc-ensaio-capa .durable-figure .pair:after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 auto;
+  border-left: 1px solid var(--frame);
+}
+#lc-ensaio-capa .durable-figure .pair h3 {
+  font: 600 clamp(14px, 2.42cqw, 17px)/1.4 var(--sans);
+  text-align: center;
+  text-wrap: balance;
+}
+#lc-ensaio-capa .durable-figure .pair section {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+#lc-ensaio-capa .durable-figure .pair section svg {
+  margin-top: auto;
+}
+#lc-ensaio-capa .durable-figure .pair p {
+  font: 500 clamp(14px, 2.32cqw, 16px)/1.35 var(--sans);
+  color: var(--fig-wine);
+  text-align: center;
+  margin-bottom: 6px;
+}
+#lc-ensaio-capa .durable-figure .links-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--fig-sub);
+  font: 400 clamp(12px, 2.13cqw, 14px)/1.4 var(--sans);
+  gap: 8px 20px;
+}
+#lc-ensaio-capa .durable-figure .links-key {
+  border-top: 1px solid var(--frame);
+  justify-content: center;
+  padding-top: 16px;
+  margin-top: 17px;
+}
+#lc-ensaio-capa .durable-figure .links-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#lc-ensaio-capa .durable-figure .links-key span:before {
+  content: "";
+  width: 24px;
+  border-top: 1.7px solid var(--fig-ink);
+}
+#lc-ensaio-capa .durable-figure .links-key span + span:before {
+  border-top: 1.7px dashed var(--fig-sub);
+}
+@container (max-width:472px) {
+  #lc-ensaio-capa .durable-figure .pair {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  #lc-ensaio-capa .durable-figure .pair section + section {
+    padding-top: 17px;
+    border-top: 1px solid var(--frame);
+  }
+  #lc-ensaio-capa .durable-figure .pair:after {
+    display: none;
+  }
+  #lc-ensaio-capa .durable-figure .links-key {
+    display: grid;
+    justify-content: start;
+  }
+}
+#lc-ensaio-capa .durable-figure .frame {
+  padding: clamp(24px, 5.56cqw, 44px) clamp(20px, 4.85cqw, 39px);
+  background: var(--fig-paper);
+  border: 1px solid var(--frame);
+  border-radius: 2px;
+}
+#lc-ensaio-capa .durable-figure .plot {
+  position: relative;
+  isolation: isolate;
+  font-variant-numeric: tabular-nums;
+}
+#lc-ensaio-capa .durable-figure .plot > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+#lc-ensaio-capa .durable-figure .plot .em {
+  font-weight: 600;
+}
+#lc-ensaio-capa .durable-figure .year {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--fig-sub);
+  font: 400 var(--plot)/1.25 var(--sans);
+  padding: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  height: 44px;
+}
+#lc-ensaio-capa .durable-figure .year[aria-pressed="true"] {
+  color: var(--fig-wine);
+  font-weight: 600;
+}
+#lc-ensaio-capa .durable-figure .year[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  width: 23px;
+  height: 1px;
+  background: var(--fig-wine);
+}
+#lc-ensaio-capa .durable-figure .breakdown {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 3.4cqw, 27px);
+  color: var(--fig-sub);
+  font: 400 var(--plot)/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+  padding-top: 6px;
+}
+#lc-ensaio-capa .durable-figure .key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#lc-ensaio-capa .durable-figure .key b {
+  font-weight: 600;
+  color: var(--fig-ink);
+  min-width: 2ch;
+}
+#lc-ensaio-capa .durable-figure .which {
+  white-space: nowrap;
+  padding-right: clamp(11px, 2.6cqw, 21px);
+  border-right: 1px solid var(--fig-rule);
+  color: var(--fig-wine);
+  font-weight: 600;
+}
+#lc-ensaio-capa .durable-figure .key i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--mark);
+}
+#lc-ensaio-capa .durable-figure figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  padding-left: 2px;
+  color: var(--fig-sub);
+}
+#lc-ensaio-capa .durable-figure .index {
+  font: 500 10px/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--fig-wine);
+  flex-shrink: 0;
+}
+#lc-ensaio-capa .durable-figure .dash {
+  font: 400 10px/1.2 var(--sans);
+  color: var(--frame);
+}
+#lc-ensaio-capa .durable-figure .desc {
+  font: italic 400 12.5px/1.58 var(--sans);
+  text-wrap: pretty;
+}
+#lc-ensaio-capa .durable-figure .controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 4px 2px 0;
+  border-top: 1px solid var(--rule);
+  gap: 0 8px;
+}
+#lc-ensaio-capa .durable-figure .split {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fig-wine);
+  font: 400 12px/1.3 var(--sans);
+  min-height: 44px;
+}
+#lc-ensaio-capa .durable-figure .split input {
+  accent-color: var(--fig-wine);
+  margin: 0;
+  width: 13px;
+  height: 13px;
+}
+#lc-ensaio-capa .durable-figure .hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@container (max-width:530px) {
+  #lc-ensaio-capa .durable-figure .long {
+    display: none;
+  }
+  #lc-ensaio-capa .durable-figure .breakdown {
+    gap: 16px;
+  }
+  #lc-ensaio-capa .durable-figure .key {
+    gap: 5px;
+  }
+}
+@container (max-width:380px) {
+  #lc-ensaio-capa .durable-figure .frame {
+    padding: 24px 16px;
+  }
+  #lc-ensaio-capa .durable-figure figcaption {
+    gap: 7px;
+    padding-right: 5px;
+  }
+  #lc-ensaio-capa .durable-figure .breakdown {
+    gap: 12px;
+  }
+}
+#lc-ensaio-capa .durable-figure .inside {
+  font: 400 clamp(13px, 2.05cqw, 14px)/1.55 var(--sans);
+  max-width: 33em;
+  margin-bottom: 20px;
+}
+#lc-ensaio-capa .durable-figure .pair h3 {
+  font-size: clamp(12px, 1.9cqw, 13px);
+}
+#lc-ensaio-capa .durable-figure .pair p {
+  font-size: clamp(12px, 2cqw, 13px);
+}
+#lc-ensaio-capa .durable-figure .links-key {
+  font-size: clamp(11px, 1.72cqw, 12px);
+}
+#lc-ensaio-capa .durable-figure .source {
+  display: block;
+  margin-top: 4px;
+  font: 400 11.5px/1.55 var(--sans);
+  color: var(--fig-sub);
+}
+#lc-ensaio-capa .durable-figure .controls {
+  border: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  justify-content: flex-end;
+}
+#lc-ensaio-capa .durable-figure .split {
+  min-height: 36px;
+}
+@container (max-width:610px) {
+  #lc-ensaio-capa .durable-figure .split {
+    min-height: 44px;
+  }
+  #lc-ensaio-capa .durable-figure .frame {
+    padding-inline: clamp(10px, 3cqw, 16px);
+  }
+  #lc-ensaio-capa .durable-figure .pair section {
+    min-width: 0;
+  }
+}
+@container (max-width:350px) {
+  #lc-ensaio-capa .durable-figure .breakdown {
+    gap: 8px;
+  }
+  #lc-ensaio-capa .durable-figure .frame {
+    padding-inline: 9px;
+  }
+  #lc-ensaio-capa .durable-figure .links-key {
+    gap: 7px;
+  }
+}
+#lc-ensaio-capa .durable-figure .year,
+#lc-ensaio-capa .durable-figure .split,
+#lc-ensaio-capa .durable-figure .split input,
+#lc-ensaio-capa .durable-figure .plot svg {
+  cursor: pointer;
+}
+#lc-ensaio-capa .durable-figure :focus-visible {
+  outline: 2px solid var(--fig-wine);
+  outline-offset: 2px;
+}
+#lc-ensaio-capa .durable-figure .revenue-data {
+  width: 100%;
+  font: 400 13px/1.6 var(--sans);
+  text-align: center;
+}
+#lc-ensaio-capa .durable-figure .figure-fallback {
+  font: 400 14px/1.55 var(--sans);
+}
+#lc-ensaio-capa .durable-figure:not([data-ready]) :is(.lineart, .plot, .breakdown, .links-key, .controls) {
+  display: none;
+}
+#lc-ensaio-capa .durable-figure[data-ready] .figure-fallback {
+  display: none;
+}
+#lc-ensaio-capa .durable-figure[data-ready] .revenue-data {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

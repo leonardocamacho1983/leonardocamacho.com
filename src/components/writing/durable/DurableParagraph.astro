@@ -1,0 +1,11 @@
+---
+import type { BlockProps } from "astro-portabletext/types";
+
+interface Props extends BlockProps {}
+const { node } = Astro.props;
+const question = node.children.length > 0 && node.children.every(
+  (child) => "markType" in child && child.markType === "strong"
+);
+---
+
+<p class:list={[question && "question"]}><slot /></p>

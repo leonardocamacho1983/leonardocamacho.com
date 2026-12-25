@@ -1,7 +1,9 @@
 ---
 export const prerender = false;
 
+import { isDurableEssay } from "@/components/writing/durable/matches";
 import { PortableText } from "astro-portabletext";
+import DurableEssay from "@/components/writing/durable/DurableEssay.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import FlagshipDiagramBlock from "@/components/writing/FlagshipDiagramBlock.astro";
 import FlagshipEpigraph from "@/components/writing/FlagshipEpigraph.astro";
@@ -53,8 +55,11 @@ const canonicalPath = `/${locale}/writing/${post.slug}`;
 const canonicalUrl = absoluteUrl(canonicalPath, Astro.url, Astro.request.headers);
 const homeUrl = absoluteUrl(`/${locale}`, Astro.url, Astro.request.headers);
 const websiteId = `${absoluteUrl("/", Astro.url, Astro.request.headers)}#website`;
+const isDurable = isDurableEssay(post);
+const ogParams = new URLSearchParams({ locale });
+if (isDurable) ogParams.set("v", post.updatedAt || post.publishedAt);
 const articleOgImage = absoluteUrl(
-  `/og/article/${post.slug}.png?${new URLSearchParams({ locale }).toString()}`,
+  `/og/article/${post.slug}.png?${ogParams.toString()}`,
   Astro.url,
   Astro.request.headers,
 );
@@ -231,9 +236,11 @@ const flagshipComponents = {
     modifiedTime: post.updatedAt || post.publishedAt,
     section: categoryLabel(post.category),
   }}
-  hideSiteChrome={isFlagship}
+  hideSiteChrome={isFlagship || isDurable}
 >
-  {isFlagship ? (
+  {isDurable ? (
+    <DurableEssay post={post} coverImageAlt={coverImageAlt} />
+  ) : isFlagship ? (
     <>
       <div
         class="flagship-essay"

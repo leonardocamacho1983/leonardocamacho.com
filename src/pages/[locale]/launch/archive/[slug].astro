@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import { isDurableEssay } from "@/components/writing/durable/matches";
 import { PortableText } from "astro-portabletext";
 import LanguageSwitcher from "@/components/launch/LanguageSwitcher.astro";
 import FlagshipDiagramBlock from "@/components/writing/FlagshipDiagramBlock.astro";
@@ -36,6 +37,9 @@ if (!post) {
 
 const launchArchivePath = `/${locale}/launch/archive`;
 const canonicalPath = `/${locale}/writing/${post.slug}`;
+if (isDurableEssay(post)) {
+  return Astro.redirect(canonicalPath + Astro.url.search, 302);
+}
 const localeOptions = LOCALES.map((item) => ({ key: item.key, label: item.label, flag: item.flag }));
 const alternateLinks = (post.translations || [])
   .filter((item): item is { locale: LocaleKey; slug: string } => Boolean(item.locale && item.slug))

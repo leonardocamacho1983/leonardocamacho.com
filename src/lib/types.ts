@@ -61,7 +61,8 @@ export interface PostDetailDTO extends PostCardDTO {
     | {
         _type: "diagramEmbed";
         _key?: string;
-        diagramKey?: "loop-learning" | "revision-cost" | "signal-filter" | "three-moments";
+        diagramKey?: "loop-learning" | "revision-cost" | "signal-filter" | "three-moments"
+          | "durable-investment" | "durable-evidence" | "durable-units" | "durable-networks" | "durable-revenue";
         label: string;
         caption: string;
         accessibleText?: string;

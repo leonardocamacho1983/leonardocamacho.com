@@ -1,0 +1,141 @@
+---
+import type { Props as PortableProps } from "astro-portabletext/types";
+import "./durable-diagrams.css";
+
+interface Props extends PortableProps<{
+  _type: "diagramEmbed";
+  diagramKey: string;
+  label: string;
+  caption: string;
+}> {}
+
+const { node } = Astro.props;
+const { diagramKey: key, label, caption } = node;
+const captionId = "lc-caption-" + key;
+const revenue = key === "durable-revenue";
+const revenues = [
+  [100, 0, 0],
+  [90, 20, 0],
+  [60, 50, 10],
+  [20, 70, 40],
+  [0, 40, 100],
+];
+---
+
+<figure class="durable-figure" data-diagram={key} aria-labelledby={captionId}>
+  <div class="frame">
+    {key === "durable-investment" && (
+      <svg xmlns="http://www.w3.org/2000/svg" class="lc-essay-invest" width="100%" viewBox="0 0 680 290" preserveAspectRatio="xMidYMin meet" role="img" lang="pt-BR" aria-label="O orçamento favorece o retorno comprovado. O negócio atual recebe mais capital e acumula experiência. Os poucos testes da nova atividade mantêm seu retorno incerto.">
+        <g class="drawing">
+          <g class="wide">
+            <g class="label">
+              <text x="100" y="21">INVESTIMENTO</text>
+              <text x="340" y="21">APRENDIZADO</text>
+              <text x="580" y="21">EVIDÊNCIA</text>
+            </g>
+            <path class="line" d="M199 72H241m-6-4 6 4-6 4M439 72H481m-6-4 6 4-6 4M199 247H241m-6-4 6 4-6 4M439 247H481m-6-4 6 4-6 4"/>
+            <path class="line feedback" d="M580 104V215M580 159H522m6-4-6 4 6 4M160 159H100V108m-4 6 4-6 4 6M100 159V211m-4-6 4 6 4-6"/>
+          </g>
+          <g class="small">
+            <path class="line feedback" d="M176 72V88M95 103V88H257V103M91 97l4 6 4-6M253 97l4 6 4-6M95 350V367H6V40H20m-6-4 6 4-6 4M257 350V367H346V40H332m6-4-6 4 6 4"/>
+            <path class="line" d="M95 175V192m-4-6 4 6 4-6M257 175V192m-4-6 4 6 4-6M95 265V282m-4-6 4 6 4-6M257 265V282m-4-6 4 6 4-6"/>
+          </g>
+          <g class="current" transform="translate(100 72)">
+            <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
+            <text y="-4" font-weight="600">Negócio atual</text>
+            <text class="minor" y="17">Mais capital</text>
+          </g>
+          <g class="practice" transform="translate(340 72)">
+            <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
+            <text y="5">Mais experiência</text>
+          </g>
+          <g class="known" transform="translate(580 72)">
+            <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
+            <text y="5">Retorno conhecido</text>
+          </g>
+          <g class="option" transform="translate(100 247)">
+            <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
+            <text y="-4" font-weight="600">Nova atividade</text>
+            <text class="minor" y="17">Menos capital</text>
+          </g>
+          <g class="trials" transform="translate(340 247)">
+            <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
+            <text y="5">Poucos testes</text>
+          </g>
+          <g class="unknown" transform="translate(580 247)">
+            <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
+            <text y="5">Retorno incerto</text>
+          </g>
+          <g class="rule" transform="translate(340 159)">
+            <rect x="-178" y="-32" width="356" height="64" rx="3"/>
+            <text y="-6" font-size="11.5" letter-spacing="1.5">PRÓXIMO ORÇAMENTO</text>
+            <text y="16" font-weight="600">O retorno comprovado tem prioridade</text>
+          </g>
+        </g>
+      </svg>
+    )}
+    {key === "durable-evidence" && (
+      <>
+        <p class="figure-fallback">Diante de uma venda de ciclo longo, a equipe pode concorrer e registrar uma vitória ou derrota. Se desistir antes de fazer uma proposta, o resultado de uma eventual disputa permanece desconhecido.</p>
+        <svg id="lc-flow" class="lineart" role="img"></svg>
+      </>
+    )}
+    {key === "durable-units" && (
+      <>
+        <p class="inside">Sete unidades criadas pela Johnson &amp; Johnson desenvolveram novas linhas de produtos.</p>
+        <p class="figure-fallback">Cinco foram reconfiguradas depois e duas permaneceram sem nova reconfiguração no período.</p>
+        <svg id="lc-units" class="lineart" role="img"></svg>
+      </>
+    )}
+    {key === "durable-networks" && (
+      <>
+        <p class="inside">A mesma mudança começa em A. Quais atividades precisam se ajustar de imediato?</p>
+        <div class="pair">
+          <section><h3>Grupos muito interdependentes</h3><svg id="lc-linked" class="lineart" role="img"></svg><p>9 atividades afetadas</p></section>
+          <section><h3>Grupos com autonomia parcial</h3><svg id="lc-partial" class="lineart" role="img"></svg><p>3 atividades afetadas</p></section>
+        </div>
+        <div class="links-key"><span>Ajuste simultâneo</span><span>Ajuste que pode esperar</span></div>
+      </>
+    )}
+    {revenue && (
+      <>
+        <div class="plot">
+          <svg id="lc-revenue-5a" role="img"></svg>
+          <div class="years" role="group" aria-label="Consultar a receita por ano"></div>
+        </div>
+        <div class="breakdown" aria-live="polite" aria-atomic="true"></div>
+        <table class="revenue-data">
+          <caption>Receita anual em R$ milhões. Dados hipotéticos.</caption>
+          <thead><tr><th scope="col">Ano</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Total</th></tr></thead>
+          <tbody>
+            {revenues.map(([a,b,c], i) => (
+              <tr><th scope="row">{i + 1}</th><td>{a}</td><td>{b}</td><td>{c}</td><td>{a + b + c}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )}
+  </div>
+  {revenue && (
+    <div class="controls">
+      <label class="split"><input type="checkbox" checked aria-controls="lc-revenue-5a" />Mostrar composição</label>
+      <span class="hidden" aria-live="polite" id="lc-ann-5"></span>
+    </div>
+  )}
+  <figcaption id={captionId}>
+    <span class="index">{label}</span><span class="dash" aria-hidden="true">—</span>
+    <span class="desc">
+      {caption}
+      {key === "durable-units" && (
+        <a class="source" href="https://static1.squarespace.com/static/65cbe64b8900eb35df09a3af/t/665a3897bb42c8237748cec7/1717188759347/2004%2BKarim%2B%26%2BMitchell%2B2004%2BLRP.pdf#page=11" target="_blank" rel="noopener noreferrer">Karim &amp; Mitchell (2004), <i>Long Range Planning</i>, 37, p. 535.</a>
+      )}
+      {key === "durable-networks" && (
+        <a class="source" href="https://faculty.sites.iastate.edu/tesfatsi/archive/tesfatsi/ArchitectureOfComplexity.HSimon1962.pdf#page=8" target="_blank" rel="noopener noreferrer">Herbert A. Simon (1962), <i>The Architecture of Complexity.</i></a>
+      )}
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  import "./durable-diagrams.js";
+</script>

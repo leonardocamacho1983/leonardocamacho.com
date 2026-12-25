@@ -10,7 +10,7 @@ export const diagramEmbedBlock = defineType({
       name: "diagramKey",
       title: "Diagram",
       type: "string",
-      description: "Which diagram to display. Each key maps to a static SVG file.",
+      description: "Choose the diagram rendered with this caption.",
       options: {
         list: [
           {
@@ -29,6 +29,11 @@ export const diagramEmbedBlock = defineType({
             title: "Figure 4 — Three Moments Timeline",
             value: "three-moments",
           },
+          { title: "Figura 1 — Como se forma o platô", value: "durable-investment" },
+          { title: "Figura 2 — A evidência que nunca foi produzida", value: "durable-evidence" },
+          { title: "Figura 3 — Estabilidade e recombinação", value: "durable-units" },
+          { title: "Figura 4 — Até onde se propaga uma mudança?", value: "durable-networks" },
+          { title: "Figura 5 — A continuidade que esconde descontinuidades", value: "durable-revenue" },
         ],
         layout: "radio",
       },
@@ -62,6 +67,11 @@ export const diagramEmbedBlock = defineType({
         "revision-cost": "Revision Cost Curve",
         "signal-filter": "Signal Filter",
         "three-moments": "Three Moments Timeline",
+        "durable-investment": "Como se forma o platô",
+        "durable-evidence": "A evidência que nunca foi produzida",
+        "durable-units": "Estabilidade e recombinação",
+        "durable-networks": "Até onde se propaga uma mudança?",
+        "durable-revenue": "A continuidade que esconde descontinuidades",
       };
       return {
         title: title || "Diagram",
