@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { issuePreviewSession, previewSeconds } from "@/lib/preview-session";
 
 export const GET: APIRoute = async ({ cookies, redirect, url }) => {
   const secret = url.searchParams.get("secret");
@@ -8,12 +9,12 @@ export const GET: APIRoute = async ({ cookies, redirect, url }) => {
     return new Response("Invalid preview token", { status: 401 });
   }
 
-  cookies.set("sanity-preview", "true", {
+  cookies.set("sanity-preview", issuePreviewSession(secret), {
     path: "/",
     httpOnly: true,
     sameSite: "lax",
     secure: import.meta.env.PROD,
-    maxAge: 60 * 60,
+    maxAge: previewSeconds,
   });
 
   return redirect(redirectTo);

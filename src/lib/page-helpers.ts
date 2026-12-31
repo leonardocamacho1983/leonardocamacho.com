@@ -1,4 +1,5 @@
 import type { AstroCookies } from "astro";
+import { validPreviewSession } from "./preview-session";
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -19,7 +20,7 @@ export const getLocaleOrDefault = (rawLocale: string | undefined): LocaleKey => 
 };
 
 export const isPreviewRequest = (cookies: AstroCookies): boolean =>
-  cookies.get("sanity-preview")?.value === "true";
+  validPreviewSession(cookies.get("sanity-preview")?.value, import.meta.env.SANITY_PREVIEW_SECRET);
 
 export const localeLinksForPath = (
   pathname: string,

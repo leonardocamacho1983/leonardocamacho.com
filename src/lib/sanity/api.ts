@@ -44,7 +44,13 @@ const fetchOrFallback = async <T>(
     if (!client) {
       return fallback;
     }
-    const result = await client.fetch<T | null>(query, params);
+    // A cached response for a formerly public post can outlive its publication.
+    // Fetch post bodies and lists from the same published origin as the sitemap.
+    const readsPosts = [POSTS_QUERY, ARCHIVE_POSTS_QUERY, POST_BY_SLUG_QUERY, HOME_PAGE_QUERY].includes(query);
+    const source = !preview && readsPosts
+      ? client.withConfig({ useCdn: false, perspective: "published" })
+      : client;
+    const result = await source.fetch<T | null>(query, params);
     return result || fallback;
   } catch (error) {
     console.warn("Sanity query failed, using fallback content:", error);

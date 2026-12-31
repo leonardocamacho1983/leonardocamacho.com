@@ -47,7 +47,7 @@ export const GET: APIRoute = async ({ params, url }) => {
   const splitTitle = splitEditorialTitle(displayTitle, titleLine2Override);
   const section = categoryLabel(post.category);
 
-  return renderOgPng(
+  const response = await renderOgPng(
     createElement(ArticleOg, {
       type: resolveArticleType(post.category?.slug, url.searchParams.get("type")),
       section,
@@ -59,4 +59,7 @@ export const GET: APIRoute = async ({ params, url }) => {
       ),
     }),
   );
+  // Article cards contain the title and excerpt, which may return to draft.
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 };

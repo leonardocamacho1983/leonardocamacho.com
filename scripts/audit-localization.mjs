@@ -132,7 +132,15 @@ await Promise.all(Array.from({ length: 5 }, async () => {
 for (const [key, group] of groups) {
   for (const locale of languages) check(group.has(locale), key, "missing " + locale);
 }
-check(groups.size >= 19, "/sitemap.xml", "expected at least 19 post groups");
+// Check the approved material by identity, since a count cannot catch a substitution.
+const reviewed = new Set([
+  "architecture-durable-companies", "managerial-plasticity", "patterns-founders-lose-clarity",
+  ...Array.from({ length: 6 }, (_, index) => "strategic-clarity-note-" + (index + 1)),
+]);
+for (const key of reviewed) check(groups.has(key), key, "approved material missing");
+if (flags.includes("--review")) {
+  for (const key of groups.keys()) check(reviewed.has(key), key, "outside the current review selection");
+}
 for (const [path, page] of pages) {
   for (const lang of languages) {
     const href = page.alternate.get(lang);

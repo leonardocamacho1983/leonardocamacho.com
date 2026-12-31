@@ -1,6 +1,7 @@
 // Run with node --experimental-strip-types --test scripts/test-archive-essay.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
+import { issuePreviewSession, validPreviewSession } from "../src/lib/preview-session.ts";
 import { evaluate, parse } from "groq-js";
 import { getLaunchPosts } from "../src/lib/launch-posts.ts";
 import { articleTemplate, archiveBlocks, coverGeometry, templateError, validateTemplate } from "../src/lib/article-template.ts";
@@ -179,4 +180,16 @@ test("changing a cover never changes which stories appear in the launch archive"
   const order = items => getLaunchPosts(items).map(item => item.id);
   assert.deepEqual(order(cards), ["one", "two"]);
   assert.deepEqual(order([cards[0], { ...cards[1], templateVariant: "flagship" }]), order(cards));
+});
+
+test("draft preview needs an unexpired Studio session", t => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const secret = "fixture-only";
+  const session = issuePreviewSession(secret);
+  assert.equal(validPreviewSession(session, secret), true);
+  assert.equal(validPreviewSession(session), false);
+  assert.equal(validPreviewSession("true", secret), false);
+  assert.equal(validPreviewSession(session, "other"), false);
+  t.mock.timers.tick(3600000);
+  assert.equal(validPreviewSession(session, secret), false);
 });
