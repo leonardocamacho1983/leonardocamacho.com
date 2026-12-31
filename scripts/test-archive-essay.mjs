@@ -4,7 +4,7 @@ import test from "node:test";
 import { issuePreviewSession, validPreviewSession } from "../src/lib/preview-session.ts";
 import { evaluate, parse } from "groq-js";
 import { getLaunchPosts } from "../src/lib/launch-posts.ts";
-import { articleTemplate, archiveBlocks, coverGeometry, templateError, validateTemplate } from "../src/lib/article-template.ts";
+import { articleTemplate, visibleArticleLinks, archiveBlocks, coverGeometry, templateError, validateTemplate } from "../src/lib/article-template.ts";
 import { HOME_PAGE_QUERY, POST_BY_SLUG_QUERY, POSTS_QUERY, PUBLIC_CATALOG_QUERY } from "../src/lib/sanity/queries.ts";
 
 const translationKey = "architecture-durable-companies";
@@ -192,4 +192,19 @@ test("draft preview needs an unexpired Studio session", t => {
   assert.equal(validPreviewSession(session, "other"), false);
   t.mock.timers.tick(3600000);
   assert.equal(validPreviewSession(session, secret), false);
+});
+
+test("unpublished targets retain their prose and regain links when republished", () => {
+  const markDefs = [
+    { _type: "link", _key: "hidden", href: "https://www.leonardocamacho.com/pt-br/writing/draft#section" },
+    { _type: "link", _key: "live", href: "/pt-br/writing/live" },
+    { _type: "link", _key: "case", href: "/pt-br/research#caso-a" },
+    { _type: "link", _key: "external", href: "https://example.org/pt-br/writing/draft" },
+  ];
+  const body = [{ _type: "block", markDefs, children: [{ text: "Referência", marks: ["hidden", "em"] }] }];
+  const [filtered] = visibleArticleLinks(body, "pt-br", new Set(["live"]));
+  assert.deepEqual(filtered.children, [{ text: "Referência", marks: ["em"] }]);
+  assert.deepEqual(filtered.markDefs, markDefs.slice(1));
+  assert.deepEqual(visibleArticleLinks(body, "pt-br", new Set(["live", "draft"])), body);
+  assert.equal(body[0].markDefs.length, 4);
 });

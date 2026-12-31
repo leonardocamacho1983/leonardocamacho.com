@@ -1,6 +1,6 @@
 ---
 import { PortableText } from "astro-portabletext";
-import { archiveBlocks, articleTemplate, coverGeometry, editorialKind } from "@/lib/article-template";
+import { archiveBlocks, visibleArticleLinks, articleTemplate, coverGeometry, editorialKind } from "@/lib/article-template";
 import { categoryLabel } from "@/lib/category-style";
 import { transformFlagshipBody } from "@/lib/flagship-body";
 import { mapHtmlLang, readingTime } from "@/lib/format";
@@ -22,11 +22,12 @@ interface Props {
   author: string;
   localeLinks: LocaleLinkDTO[];
   related: PostCardDTO[];
+  catalog: PostCardDTO[];
   edition?: InsightEdition | null;
   launch?: boolean;
 }
 
-const { post, author, localeLinks, related, edition, launch = false } = Astro.props;
+const { post, author, localeLinks, related, catalog, edition, launch = false } = Astro.props;
 const { locale, parentCollection: parent } = post;
 const launchMode = !edition && launch;
 const archive = launchMode ? `/${locale}/launch/archive` : localizedPath(locale, "writing");
@@ -51,7 +52,8 @@ const components = {
   block: { question: ArchiveQuestion },
   type: { channelMix: ChannelMix, diagramEmbed: DurableDiagram, pullQuote: FlagshipPullQuote, epigraph: FlagshipEpigraph },
 };
-const blocks = archiveBlocks(post);
+const readable = new Set([post.slug, ...catalog.map(item => item.slug)]);
+const blocks = edition ? archiveBlocks(post) : visibleArticleLinks(archiveBlocks(post), locale, readable);
 // Legacy diagram markers belong to the text, even when its cover changes.
 const body = post.translationKey === "managerial-plasticity"
   ? transformFlagshipBody(blocks, locale) : blocks;

@@ -113,3 +113,31 @@ export function archiveBlocks(post: Pick<PostDetailDTO, "id" | "body">) {
       : block,
   );
 }
+
+// References in older essays use URLs rather than Sanity document references.
+// Preserve the author's wording and other marks while a linked post is in draft.
+export function visibleArticleLinks(body: PostDetailDTO["body"], locale: string, slugs: Set<string>) {
+  function unavailable(href: string) {
+    let url: URL;
+    try { url = new URL(href, "https://www.leonardocamacho.com"); }
+    catch { return false; }
+    if (!["www.leonardocamacho.com", "leonardocamacho.com"].includes(url.hostname)) return false;
+    const match = url.pathname.match(/^\/([^/]+)\/(?:writing|launch\/archive)\/([^/]+)\/?$/);
+    return !!match && match[1] === locale && !slugs.has(match[2]);
+  }
+  return body.map(block => {
+    if (block._type !== "block" || !("markDefs" in block) ||
+        !Array.isArray(block.markDefs) || !Array.isArray(block.children)) return block;
+    const hidden = new Set(block.markDefs
+      .filter(mark => mark?._type === "link" && typeof mark.href === "string" && unavailable(mark.href))
+      .map(mark => mark._key));
+    if (!hidden.size) return block;
+    return {
+      ...block,
+      markDefs: block.markDefs.filter(mark => !hidden.has(mark._key)),
+      children: block.children.map(span => Array.isArray(span.marks)
+        ? { ...span, marks: span.marks.filter((key: string) => !hidden.has(key)) }
+        : span),
+    };
+  });
+}

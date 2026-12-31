@@ -44,7 +44,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex, follow");
 <BaseLayout {locale} {settings} {localeLinks} {canonicalPath} {isPreview}
   title={title + " | " + settings.siteTitle} description={post.excerpt} hideSiteChrome>
   <div data-launch-article data-post-slug={post.slug} data-translation-key={post.translationKey}>
-    <ArchiveEssay {post} {localeLinks} {related} author={settings.siteTitle} launch />
+    <ArchiveEssay catalog={posts} {post} {localeLinks} {related} author={settings.siteTitle} launch />
   </div>
   <script>
     const root = document.querySelector('[data-launch-article]');
