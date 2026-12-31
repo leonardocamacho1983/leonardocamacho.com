@@ -14,6 +14,7 @@
     "translate:categories:apply": "node --env-file=.env scripts/translate-categories.mjs --apply",
     "lint:design": "bash scripts/lint-design.sh",
     "test:llm:hardening": "bash scripts/test-runprompt-hardening.sh",
+    "audit:localization": "node --experimental-strip-types scripts/audit-localization.mjs",
     "test:archive": "node --experimental-strip-types --test scripts/test-archive-essay.mjs",
     "test:system:validation": "npm run test:archive && npm run test:llm:hardening && npm run test:publish:review:draft-detection && npm run test:refresh:workflow && npm run test:seo:acceptance && env -u CODEX_SANDBOX_NETWORK_DISABLED -u SANDBOX_NETWORK_DISABLED npm run test:editorial:benchmarks && env -u CODEX_SANDBOX_NETWORK_DISABLED -u SANDBOX_NETWORK_DISABLED npm run test:localization:regression",
     "test:editorial:benchmarks": "bash scripts/test-editorial-benchmarks.sh",
@@ -64,6 +65,10 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
     "@types/node": "^22.18.0",
-    "typescript": "^5.9.2"
+    "groq-js": "^1.29.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "parse5": "^7.3.0",
+    "typescript": "^5.9.2",
+    "yaml": "^2.8.3"
   }
 }

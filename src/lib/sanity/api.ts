@@ -23,6 +23,7 @@ import {
   CATEGORIES_QUERY,
   HOME_PAGE_QUERY,
   POSTS_QUERY,
+  PUBLIC_CATALOG_QUERY,
   POST_BY_SLUG_QUERY,
   SITE_SETTINGS_QUERY,
   WRITING_PAGE_QUERY,
@@ -148,9 +149,10 @@ export async function getPublicCatalog() {
   const client = getSanityClient(false);
   if (!client) return null;
   try {
-    const results = await Promise.all(LOCALES.map(({ key: locale }) =>
-      client.fetch<PostCardDTO[]>(POSTS_QUERY, { locale, preview: false })));
-    return results.flat();
+    type Entry = Pick<PostCardDTO, "locale" | "slug" | "title" | "titleEmphasis" | "publishedAt" | "updatedAt">;
+    return await client.withConfig({ useCdn: false, perspective: "published" }).fetch<Entry[]>(
+      PUBLIC_CATALOG_QUERY, { locales: LOCALES.map(item => item.key), preview: false },
+    );
   } catch {
     console.warn("Public catalog unavailable");
     return null;

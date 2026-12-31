@@ -24,7 +24,7 @@ const fr = {
 };
 export const archiveCopy = {
   "pt-br": pt,
-  "pt-pt": { ...pt, search: "Pesquisar", clear: "Limpar pesquisa", saved: "Guardados", save: "Guardar",
+  "pt-pt": { ...pt, description: "Artigos, notas e investigação de Leonardo Camacho sobre inteligência artificial, estratégia e a forma como as pessoas e as organizações tomam decisões.", search: "Pesquisar", clear: "Limpar pesquisa", saved: "Guardados", save: "Guardar",
     remove: "Remover dos guardados", noSaved: "Use o marcador ao lado de um texto para o guardar neste navegador." },
   "en-us": en, "en-gb": { ...en, description: en.description.replace("organizations", "organisations") },
   "fr-fr": fr,

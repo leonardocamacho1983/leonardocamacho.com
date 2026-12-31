@@ -21,8 +21,20 @@ const isPreview = isPreviewRequest(Astro.cookies);
 const settings = await getSiteSettings(locale, isPreview);
 const about = aboutFor(locale);
 const copy = practiceCopy[locale];
-const pageTitle = `${copy.about} Leonardo Camacho | ${copy.work}`;
-const description = about.introParagraphOne;
+const pageTitle = {
+  "pt-br": "Leonardo Camacho | Estratégia, inteligência artificial e pesquisa",
+  "pt-pt": "Leonardo Camacho | Estratégia, inteligência artificial e investigação",
+  "fr-fr": "À propos de Leonardo Camacho | Stratégie, IA et recherche",
+  "en-us": "About Leonardo Camacho | Strategy, AI, and Research",
+  "en-gb": "About Leonardo Camacho | Strategy, AI and Research",
+}[locale];
+const description = {
+  "pt-br": "Conheça a trajetória de Leonardo Camacho, da liderança em tecnologia à pesquisa sobre crescimento B2B e aprendizagem com inteligência artificial.",
+  "pt-pt": "Conheça o percurso de Leonardo Camacho, da gestão de equipas de tecnologia à investigação sobre crescimento B2B e aprendizagem com inteligência artificial.",
+  "fr-fr": "Découvrez le parcours de Leonardo Camacho, de la direction d’équipes technologiques à la recherche sur la croissance B2B et l’apprentissage avec l’IA.",
+  "en-us": "Explore Leonardo Camacho’s work in technology leadership and his research on B2B growth and how organizations learn with AI.",
+  "en-gb": "Explore Leonardo Camacho’s career in technology and his research on B2B growth and how organisations learn with AI.",
+}[locale];
 const pathname = Astro.url.pathname;
 const localeLinks = localeLinksForPath(pathname, locale);
 const { services, timeline } = about;
@@ -36,13 +48,16 @@ const aboutStructuredData = [
     "@id": `${canonicalUrl}#about`,
     url: canonicalUrl,
     name: pageTitle,
-    description: about.introParagraphOne,
+    description,
     inLanguage: mapHtmlLang(locale),
     about: {
       "@type": "Person",
       name: settings.siteTitle,
       "@id": absoluteUrl("/", Astro.url, Astro.request.headers) + "#person",
       url: canonicalUrl,
+      image: absoluteUrl(portrait.src, Astro.url, Astro.request.headers),
+      alumniOf: { "@type": "EducationalOrganization", name: "Fundação Dom Cabral" },
+      knowsAbout: services.map(service => service.title),
     },
   },
   {

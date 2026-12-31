@@ -4,7 +4,7 @@ import test from "node:test";
 import { evaluate, parse } from "groq-js";
 import { getLaunchPosts } from "../src/lib/launch-posts.ts";
 import { articleTemplate, archiveBlocks, coverGeometry, templateError, validateTemplate } from "../src/lib/article-template.ts";
-import { HOME_PAGE_QUERY, POST_BY_SLUG_QUERY, POSTS_QUERY } from "../src/lib/sanity/queries.ts";
+import { HOME_PAGE_QUERY, POST_BY_SLUG_QUERY, POSTS_QUERY, PUBLIC_CATALOG_QUERY } from "../src/lib/sanity/queries.ts";
 
 const translationKey = "architecture-durable-companies";
 const image = (w, h) => ({ asset: { _ref: `image-test-${w}x${h}-jpg` } });
@@ -148,6 +148,15 @@ test("Studio and CLI enforce category and ordered, same-language note references
   }
   assert.ok(await validateTemplate({ ...ok, category: ref("essay") }, runCollection));
   assert.ok(await validateTemplate({ templateVariant: "flagship", coverImage: image(1000, 550), category: ref("note") }, runCollection));
+});
+
+test("the discovery catalog contains only public prose and collections with visible notes", async () => {
+  const params = { locales: ["pt-br", "en-us", "pt-pt", "fr-fr", "en-gb"], preview: false };
+  assert.deepEqual((await query(PUBLIC_CATALOG_QUERY, params)).map(p => p.slug).sort(), ["br", "gb", "ready"]);
+  const published = await runCollection(PUBLIC_CATALOG_QUERY, { ...params, locales: ["pt-br"] });
+  assert.deepEqual(published.map(p => p.slug).sort(), ["collection", "one", "two"]);
+  const cards = await runCollection(POSTS_QUERY, { locale: "pt-br", preview: false });
+  assert.deepEqual(cards.find(p => p.slug === "collection").noteSlugs, ["two", "one"]);
 });
 
 test("a collection and its return links share the same visible notes in editorial order", async () => {

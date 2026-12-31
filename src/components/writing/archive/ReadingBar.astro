@@ -15,7 +15,7 @@ interface Props {
 const { locale, author, archive, home, localeLinks, progress, story } = Astro.props;
 const alternatives = localeLinks.filter(link => link.available && link.locale !== locale);
 const copy = locale.startsWith("pt")
-  ? { dark: "Modo escuro", languages: "Outros idiomas", share: "Compartilhar", copied: "Link copiado", link: "Copie o link" }
+  ? { dark: "Modo escuro", languages: "Outros idiomas", share: locale === "pt-pt" ? "Partilhar" : "Compartilhar", copied: locale === "pt-pt" ? "Ligação copiada" : "Link copiado", link: locale === "pt-pt" ? "Copiar ligação" : "Copie o link" }
   : locale === "fr-fr"
     ? { dark: "Mode sombre", languages: "Autres langues", share: "Partager", copied: "Lien copié", link: "Copiez le lien" }
     : { dark: "Dark mode", languages: "Other languages", share: "Share", copied: "Link copied", link: "Copy link" };

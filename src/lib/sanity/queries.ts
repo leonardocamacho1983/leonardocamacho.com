@@ -156,6 +156,13 @@ export const POSTS_QUERY = `
 
 export const ARCHIVE_POSTS_QUERY = POSTS_QUERY;
 
+// Fetch all editions in a single snapshot without paying for article bodies or images.
+export const PUBLIC_CATALOG_QUERY = `
+*[_type == "post" && locale in $locales && defined(slug.current) && ${READABLE_POST}]
+  | order(publishedAt desc, translationKey asc) {
+    locale, title, titleEmphasis, "slug": slug.current, publishedAt, "updatedAt": _updatedAt
+  }`;
+
 // Keep the order selected in Studio. Apply the same visibility rules in both directions.
 const NOTES = `(collectionNotes[]->)[
   _type == "post" && locale == $locale && defined(slug.current) &&

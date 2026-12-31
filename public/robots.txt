@@ -7,7 +7,12 @@ Disallow: /api/
 Disallow: /api/preview
 Disallow: /api/exit-preview
 
-# AI crawlers: explicitly allowed for discovery.
+# Search and assistant access to public pages.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /studio
+Disallow: /api/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /studio

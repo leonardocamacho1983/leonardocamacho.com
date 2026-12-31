@@ -1,7 +1,6 @@
 ---
 export const prerender = false;
 
-import { articleTemplate } from "@/lib/article-template";
 import ArchiveEssay from "@/components/writing/archive/ArchiveEssay.astro";
 import { editionDetail, getInsightEdition } from "@/lib/insight-edition";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -46,10 +45,9 @@ const canonicalPath = localizedPath(locale, "post", post.slug);
 const canonicalUrl = absoluteUrl(canonicalPath, Astro.url, Astro.request.headers);
 const homeUrl = absoluteUrl(`/${locale}`, Astro.url, Astro.request.headers);
 const websiteId = `${absoluteUrl("/", Astro.url, Astro.request.headers)}#website`;
-const template = articleTemplate(post);
 
 const ogParams = new URLSearchParams({ locale });
-if (template === "archive") ogParams.set("v", post.updatedAt || post.publishedAt);
+if (post.updatedAt || post.publishedAt) ogParams.set("v", post.updatedAt || post.publishedAt);
 const articleOgImage = absoluteUrl(
   entry && edition ? edition.landscape.src : `/og/article/${post.slug}.png?${ogParams.toString()}`,
   Astro.url,

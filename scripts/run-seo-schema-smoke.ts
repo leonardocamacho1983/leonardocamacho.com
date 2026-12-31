@@ -24,6 +24,7 @@ const main = (): void => {
   const flowLayoutPath = "src/layouts/FlowLayout.astro";
   const articlePath = "src/pages/[locale]/writing/[slug].astro";
   const writingPath = "src/pages/[locale]/writing/index.astro";
+  const researchPath = "src/pages/[locale]/research.astro";
   const aboutPath = "src/pages/[locale]/about.astro";
   const privacyPath = "src/pages/[locale]/privacy.astro";
 
@@ -32,6 +33,7 @@ const main = (): void => {
   const articlePage = read(articlePath);
   const writingPage = read(writingPath);
   const aboutPage = read(aboutPath);
+  const researchPage = read(researchPath);
   const privacyPage = read(privacyPath);
 
   requirePattern(baseLayout, baseLayoutPath, "website schema", /"@type":\s*"WebSite"/);
@@ -48,7 +50,14 @@ const main = (): void => {
   requirePattern(writingPage, writingPath, "itemlist schema", /"@type":\s*"ItemList"/);
   requirePattern(writingPage, writingPath, "writing breadcrumb schema", /"@type":\s*"BreadcrumbList"/);
   requirePattern(aboutPage, aboutPath, "about schema", /"@type":\s*"AboutPage"/);
-  requirePattern(privacyPage, privacyPath, "privacy schema", /"@type":\s*"PrivacyPolicy"/);
+  requirePattern(researchPage, researchPath, "research issue", /"@type":\s*"PublicationIssue"/);
+  requirePattern(researchPage, researchPath, "research source", /isBasedOn:\s*\{\s*"@type":\s*"Thesis"/);
+  requirePattern(researchPage, researchPath, "research chapters", /hasPart:\s*chapters\.map/);
+  // Use the registered WebPage type, with the same identity as the layout.
+  requirePattern(privacyPage, privacyPath, "privacy page", /"@type":\s*"WebPage"/);
+  requirePattern(privacyPage, privacyPath, "canonical identity", /"@id":\s*`\$\{canonicalUrl\}#webpage`/);
+  requirePattern(privacyPage, privacyPath, "localized privacy schema", /inLanguage:\s*copy\.lang/);
+  assert.doesNotMatch(privacyPage, /"@type":\s*"PrivacyPolicy"/);
 
   console.log(JSON.stringify({ ok: true, checks }, null, 2));
 };

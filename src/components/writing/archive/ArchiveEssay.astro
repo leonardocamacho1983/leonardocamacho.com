@@ -40,10 +40,10 @@ const portrait = "/images/leonardo-camacho-ilustrado.webp";
 const cover = (width: number) => image ? urlFor(post.coverImage).width(width).quality(84).auto("format").url() : "";
 const alt = (post.coverImage as { alt?: string } | null)?.alt || [post.title, post.titleEmphasis].filter(Boolean).join(" ");
 const copy = locale.startsWith("pt")
-  ? { by: "Por", more: "Continue lendo", subscribe: "Receber a newsletter", notes: "notas", note: "nota", back: "Voltar ao Insight", next: "Próxima nota", of: "de" }
+  ? { by: "Por", more: locale === "pt-pt" ? "Continue a ler" : "Continue lendo", subscribe: "Receber a newsletter", notes: "notas", note: "nota", back: "Voltar à coleção", next: "Próxima nota", of: "de" }
   : locale === "fr-fr"
-    ? { by: "Par", more: "À lire aussi", subscribe: "Recevoir la newsletter", notes: "notes", note: "note", back: "Retour à l’Insight", next: "Note suivante", of: "sur" }
-    : { by: "By", more: "Continue reading", subscribe: "Subscribe to the newsletter", notes: "notes", note: "note", back: "Back to Insight", next: "Next note", of: "of" };
+    ? { by: "Par", more: "À lire aussi", subscribe: "Recevoir la newsletter", notes: "notes", note: "note", back: "Retour au sommaire", next: "Note suivante", of: "sur" }
+    : { by: "By", more: "Continue reading", subscribe: "Subscribe to the newsletter", notes: "notes", note: "note", back: "Back to the collection", next: "Next note", of: "of" };
 const date = Number.isFinite(Date.parse(post.publishedAt))
   ? new Intl.DateTimeFormat(mapHtmlLang(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))
   : "";
