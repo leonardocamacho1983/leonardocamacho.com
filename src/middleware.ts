@@ -36,7 +36,7 @@ const COUNTRY_TO_LOCALE: Record<string, LocaleKey> = {
   TL: "pt-pt",
 };
 
-const EXEMPT_PREFIXES = ["/api", "/_astro", "/_vercel", "/og", "/studio"];
+const EXEMPT_PREFIXES = ["/api", "/_astro", "/_vercel", "/og", "/studio", "/free-seo"];
 const EXEMPT_EXACT = new Set(["/robots.txt", "/llms.txt", "/sitemap.xml", "/favicon.ico"]);
 const FILE_EXTENSION_RE = /\.[a-z0-9]+$/i;
 

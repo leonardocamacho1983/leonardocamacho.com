@@ -1,0 +1,110 @@
+---
+import "../../styles/tokens.css";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return [
+    { params: { pagina: undefined }, props: { title: "Free SEO Suite" } },
+    { params: { pagina: "privacidade" }, props: { title: "Política de privacidade" } },
+    { params: { pagina: "termos" }, props: { title: "Termos de uso" } },
+  ];
+}
+
+const { pagina } = Astro.params;
+const { title } = Astro.props;
+const sections = [
+  { path: undefined, label: "Início" },
+  { path: "privacidade", label: "Privacidade" },
+  { path: "termos", label: "Termos de uso" },
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{pagina ? title + " · Free SEO Suite" : title + " · Leonardo Camacho"}</title>
+  </head>
+  <body>
+    <header>
+      <a class="name" href="/free-seo/">Free SEO Suite</a>
+      <nav aria-label="Sobre a ferramenta">
+        {sections.map(({ path, label }) => (
+          <a href={path ? "/free-seo/" + path + "/" : "/free-seo/"} aria-current={path === pagina ? "page" : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main>
+      <p class="eyebrow">Leonardo Camacho · Ferramenta de uso privado</p>
+      <h1>{title}</h1>
+      {!pagina && (
+        <>
+          <p class="lead">Como as pessoas encontram um artigo pela busca? O Free SEO Suite ajuda Leonardo Camacho a acompanhar o desempenho das páginas que administra.</p>
+          <h2>O que a ferramenta acompanha</h2>
+          <p>O painel compara períodos, mostra quais páginas ganharam ou perderam cliques e registra problemas técnicos. Também permite conferir quando uma resposta de inteligência artificial cita uma página do site.</p>
+          <h2>Por que o aplicativo pede acesso ao Google</h2>
+          <p>Com autorização do responsável pelo site, a suíte lê relatórios do Google Search Console. Assim, o painel pode atualizar as comparações diariamente. A permissão é somente de leitura.</p>
+          <h2>Quem pode usar</h2>
+          <p>Estas páginas são públicas. O painel e os relatórios são privados e o acesso depende de autorização de Leonardo Camacho. Não há cadastro público.</p>
+          <p>Consulte a <a href="/free-seo/privacidade/">política de privacidade</a> e os <a href="/free-seo/termos/">termos de uso</a>.</p>
+        </>
+      )}
+      {pagina === "privacidade" && (
+        <>
+          <p class="lead">Leonardo Camacho administra o Free SEO Suite. Ler estas páginas não conecta sua Conta Google ao aplicativo.</p>
+          <h2>Quais dados a suíte lê</h2>
+          <p>Quando um operador autoriza a conexão, o aplicativo consulta a lista de sites disponíveis no Google Search Console para localizar o projeto escolhido. Para esse site, lê dados de desempenho por data, página e consulta, como impressões, cliques, taxa de cliques e posição média, conforme a disponibilidade de cada relatório.</p>
+          <h2>Para que os dados servem</h2>
+          <p>O painel usa esses dados para comparar períodos e identificar páginas que precisam de revisão. A permissão de leitura não permite alterar o site ou as configurações do Search Console.</p>
+          <h2>Onde os dados ficam e por quanto tempo</h2>
+          <p>Os relatórios ficam em um banco privado em servidor hospedado pela Hostinger. O histórico é mantido enquanto for necessário para acompanhar o projeto ou até a exclusão. A rotina de backup conserva as 14 cópias diárias mais recentes. Cópias manuais de migração e recuperação são administradas separadamente.</p>
+          <p>Na sincronização diária, o aplicativo guarda uma autorização renovável, criptografada e separada do banco. Interromper a rotina apaga essa autorização do servidor e preserva os relatórios anteriores.</p>
+          <h2>Quem pode acessar</h2>
+          <p>O acesso aos relatórios é restrito aos operadores autorizados. A suíte não vende dados do Google nem os usa para publicidade ou treinamento de modelos. As consultas a assistentes de IA usam perguntas públicas e não incluem os relatórios do Search Console.</p>
+          <p>O uso e a transferência de informações recebidas das APIs do Google seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy?hl=pt_BR">Política de Dados do Usuário dos Serviços de API do Google</a>, inclusive os requisitos de uso limitado.</p>
+          <h2>Como retirar o acesso ou pedir a exclusão</h2>
+          <p>Para impedir novas leituras, remova o Free SEO Suite nas <a href="https://myaccount.google.com/connections">conexões da Conta Google</a>. Para consultar, corrigir ou excluir dados já armazenados, inclusive cópias de segurança, escreva para <a href="mailto:hello@leonardocamacho.com">hello@leonardocamacho.com</a> e identifique o site. O responsável verificará a solicitação e informará o tratamento das cópias. Não envie senhas ou códigos de acesso.</p>
+        </>
+      )}
+      {pagina === "termos" && (
+        <>
+          <p class="lead">O Free SEO Suite é uma ferramenta privada de Leonardo Camacho para analisar o desempenho de sites sob sua gestão.</p>
+          <h2>Acesso ao painel</h2>
+          <p>Apenas operadores autorizados podem usar o painel. Quem conecta uma propriedade do Search Console deve ter permissão para consultar seus relatórios e manter as credenciais de acesso em sigilo.</p>
+          <h2>Como interpretar os resultados</h2>
+          <p>As fontes podem apresentar atrasos ou omitir dados. Uma resposta de inteligência artificial pode mudar entre consultas. Confira os dados na fonte antes de tomar decisões editoriais. A ferramenta não garante posição, tráfego ou citações.</p>
+          <h2>Encerramento do acesso</h2>
+          <p>O operador pode interromper as coletas no painel e revogar o acesso na Conta Google. A <a href="/free-seo/privacidade/">política de privacidade</a> explica como solicitar a exclusão dos relatórios.</p>
+        </>
+      )}
+    </main>
+    <footer>
+      <a href="mailto:hello@leonardocamacho.com">hello@leonardocamacho.com</a>
+      <time datetime="2026-12-31">31 de dezembro de 2026</time>
+    </footer>
+  </body>
+</html>
+
+<style>
+  body { margin: 0 auto; max-width: var(--container-max); padding: 0 var(--container-pad-mobile); background: var(--color-bg); color: var(--color-text); font: var(--text-17)/var(--lh-1-65) system-ui, sans-serif; }
+  header, nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8) var(--space-24); }
+  header, footer { justify-content: space-between; padding: var(--space-24) 0; color: var(--color-subtext); font-size: var(--text-14); }
+  header { border-bottom: 1px solid var(--color-line); }
+  footer { border-top: 1px solid var(--color-line); }
+  main { max-width: 66ch; margin: var(--space-56) auto; }
+  a { color: inherit; text-decoration-color: var(--color-accent); text-underline-offset: 0.25em; overflow-wrap: anywhere; }
+  header a { text-decoration: none; padding-block: var(--space-8); }
+  a:hover, [aria-current] { text-decoration: underline var(--color-accent) 2px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .name, h1, h2, .lead { font-family: Georgia, serif; font-weight: var(--weight-regular); color: var(--color-text); }
+  .name { font-size: var(--text-22); }
+  .eyebrow { font-size: var(--text-12); letter-spacing: var(--ls-0-08); text-transform: uppercase; color: var(--color-subtext); }
+  h1 { margin: var(--space-16) 0 var(--space-24); font-size: var(--text-fluid-display-lg); line-height: var(--lh-1-15); }
+  h2 { margin: var(--space-32) 0 var(--space-8); font-size: var(--text-fluid-title-lg); line-height: var(--lh-1-3); }
+  p { margin: 0 0 var(--space-16); }
+  .lead { font-size: var(--text-fluid-title-md); line-height: var(--lh-1-5); }
+  @media (max-width: 600px) { main { margin-block: var(--space-32); } nav { column-gap: var(--space-16); } }
+</style>
