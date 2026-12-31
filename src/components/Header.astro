@@ -1,4 +1,5 @@
 ---
+import { researchPublished } from "@/data/research/publication";
 import type { LocaleKey } from "@/lib/locales";
 import { practiceCopy } from "@/components/home/practice-copy";
 import { LOCALES, localizedPath } from "@/lib/locales";
@@ -49,7 +50,7 @@ const navigation = editorial
       { label: "The Archive", href: localizedPath(locale, "writing") },
     ]
   : settings.navigation.map(({ route }) => ({ label: route === "home" ? homeLabel : copy[route], href: localizedPath(locale, route) }));
-if (!editorial) {
+if (!editorial && researchPublished) {
   navigation.push({ label: practiceCopy[locale].research, href: localizedPath(locale, "research") });
 }
 ---

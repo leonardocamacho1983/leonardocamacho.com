@@ -1,4 +1,5 @@
 ---
+import { researchPublished } from "@/data/research/publication";
 import { localizedPath } from "@/lib/locales";
 import { practiceCopy } from "@/components/home/practice-copy";
 import { formatReadTime } from "@/lib/format";
@@ -86,7 +87,7 @@ const hasCoverlines = coverlines.length > 0;
 
       <p>{copy.footerNote}</p>
       <a data-launch-latest-link href={archivePath}>{copy.secondaryLink}</a>
-      <a href={localizedPath(locale, "research")}>{practiceCopy[locale].research}</a>
+      {researchPublished && <a href={localizedPath(locale, "research")}>{practiceCopy[locale].research}</a>}
     </aside>
   </section>
 

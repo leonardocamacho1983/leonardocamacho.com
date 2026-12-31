@@ -1,7 +1,5 @@
 ---
 import { ArrowRightIcon } from "@sanity/icons";
-import cover from "@/assets/archive/vendas-capa.webp";
-import mobileCover from "@/assets/archive/vendas-celular.webp";
 import type { Story } from "./catalog";
 import { practiceCopy } from "@/components/home/practice-copy";
 import { archiveCopy } from "./archive-copy";
@@ -26,8 +24,8 @@ const sizes = placement === "lead" ? "(max-width: 620px) 90vw, (max-width: 940px
   data-in-collection={story.grouped || undefined} hidden={story.grouped}>
   <div class="story-layout">
     {research && <picture class="art">
-      <source media="(max-width: 600px)" srcset={mobileCover.src} />
-      <img src={cover.src} alt={story.art?.alt} width={cover.width} height={cover.height} fetchpriority="high" />
+      <source media="(max-width: 600px)" srcset="/images/vendas-celular.webp" />
+      <img src="/images/vendas-capa.webp" alt={story.art?.alt} width="2134" height="737" fetchpriority="high" />
     </picture>}
     {!research && story.art && <div class="art">
       <img src={story.art.src} srcset={story.art.srcset} sizes={sizes} alt={story.art.alt}

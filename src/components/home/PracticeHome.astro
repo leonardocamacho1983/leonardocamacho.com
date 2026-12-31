@@ -1,4 +1,5 @@
 ---
+import { researchPublished } from "@/data/research/publication";
 import { ArrowDownIcon, ArrowRightIcon, ArrowTopRightIcon, CloseIcon } from "@sanity/icons";
 import PracticeHeader from "./PracticeHeader.astro";
 import portrait from "@/assets/leonardo-portrait.webp";
@@ -27,7 +28,7 @@ const [settings, catalog] = await Promise.all([
 const groupedNotes = new Set(catalog.flatMap(post => post.noteSlugs ?? []));
 const posts = catalog.filter(post => (post.publishedAt || isPreview) && !groupedNotes.has(post.slug)).slice(0, 3);
 const copy = practiceCopy[locale];
-const { issue } = researchFor(locale);
+const issue = researchPublished ? researchFor(locale).issue : null;
 const research = localizedPath(locale, "research");
 const specialty = {
   "en-us": "Strategy, AI Engineering, and Education", "en-gb": "Strategy, AI Engineering and Education",
@@ -101,7 +102,7 @@ const structuredData = [{
           ))}
         </div>
       </section>
-      <section class="projects" id="projetos" aria-labelledby="projects-heading">
+      <section class:list={["projects", { "single-project": !issue }]} id="projetos" aria-labelledby="projects-heading">
         <h2 id="projects-heading">{copy.projects}</h2>
         <div class="spread">
           <article>
@@ -110,14 +111,14 @@ const structuredData = [{
             <p>{copy.ethogram}</p>
             <a class="text-link" href={ethogram}>{copy.code}<ArrowTopRightIcon aria-hidden="true" /></a>
           </article>
-          <article class="research">
+          {issue && <article class="research">
             <img src={issue.cover} width="1254" height="1254" loading="lazy" alt={issue.alt} />
             <div>
               <span class="label">{copy.research}</span>
               <h3><a href={research}>{issue.title}</a></h3>
               <a class="text-link" href={research}>{copy.read}<ArrowRightIcon aria-hidden="true" /></a>
             </div>
-          </article>
+          </article>}
         </div>
       </section>
       <section class="archive" aria-labelledby="archive-title">

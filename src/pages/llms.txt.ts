@@ -1,3 +1,4 @@
+import { researchPublished } from "@/data/research/publication";
 import type { APIRoute } from "astro";
 import { practiceCopy } from "@/components/home/practice-copy";
 import { researchFor } from "@/data/research/01/localized";
@@ -14,17 +15,19 @@ export const GET: APIRoute = async ({ url, request }) => {
     `[${label(name)}](${absoluteUrl(href, url, request.headers)})`;
   const lines = [
     "# Leonardo Camacho", "",
-    "> Essays, notes and original research on strategy, organizational learning and AI. Each section lists one regional edition.",
+    "> Essays and notes on strategy, organizational learning and AI. Each section lists one regional edition.",
     "", link("Sitemap", "/sitemap.xml"),
   ];
   for (const { key, label: language } of LOCALES) {
     const copy = practiceCopy[key];
-    const { issue } = researchFor(key);
     lines.push("", "## " + language, "",
       "- " + link("Leonardo Camacho", localizedPath(key, "home")),
       "- " + link(copy.about, localizedPath(key, "about")),
-      "- " + link(copy.writing, localizedPath(key, "writing")),
-      "- " + link(issue.title, localizedPath(key, "research")) + " — " + issue.deck);
+      "- " + link(copy.writing, localizedPath(key, "writing")));
+    if (researchPublished) {
+      const { issue } = researchFor(key);
+      lines.push("- " + link(issue.title, localizedPath(key, "research")) + " — " + issue.deck);
+    }
     for (const post of posts.filter(post => post.locale === key)) {
       lines.push("- " + link([post.title, post.titleEmphasis].filter(Boolean).join(" "),
         localizedPath(key, "post", post.slug)));

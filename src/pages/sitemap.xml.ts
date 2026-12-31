@@ -1,3 +1,4 @@
+import { researchPublished } from "@/data/research/publication";
 import type { APIRoute } from "astro";
 import { LOCALES, localizedPath } from "../lib/locales";
 import { getPublicCatalog } from "../lib/sanity/api";
@@ -31,7 +32,7 @@ export const GET: APIRoute = async ({ request, url }) => {
     `/${key}/about`,
     `/${key}/writing`,
     `/${key}/privacy`,
-    localizedPath(key, "research"),
+    ...(researchPublished ? [localizedPath(key, "research")] : []),
   ]);
 
   for (const path of [...localePaths, ...WELCOME_PATHS]) {

@@ -119,6 +119,11 @@
     align-items: center;
   }
   .spread { margin-top: 2.9cqw; }
+  .single-project .spread { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 941px) {
+    .single-project { display: grid; grid-template-columns: 29% minmax(0, 1fr); gap: 5cqw; }
+    .single-project .spread { margin-top: 0; }
+  }
   .spread h3 { margin-block: .27em .4em; font-size: max(2rem, 3.4cqw); }
   .spread article:first-child p { max-width: 51ch; }
   .label { color: var(--wine); font-size: .74em; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }

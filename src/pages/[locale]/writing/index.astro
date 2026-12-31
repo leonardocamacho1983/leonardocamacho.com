@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import { researchPublished } from "@/data/research/publication";
 import { ArrowUpIcon, BookmarkIcon, CloseIcon, SearchIcon } from "@sanity/icons";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PracticeHeader from "@/components/home/PracticeHeader.astro";
@@ -65,7 +66,7 @@ const structuredData = [
 
 <BaseLayout {locale} {settings} {localeLinks} title={practiceCopy[locale].writing + " · The Archive | " + settings.siteTitle}
   description={copy.description} {canonicalPath} {isPreview} {structuredData} hideSiteChrome localFonts defaultTheme="light">
-  <div class="practice journal research-edition" id="inicio">
+  <div class:list={["practice journal", { "research-edition": researchPublished }]} id="inicio">
     <div class="frame">
       <PracticeHeader {locale} {localeLinks} archive />
       <div id="archive-nav">
@@ -99,9 +100,9 @@ const structuredData = [
           <p>{copy.empty}</p><p>{copy.noSaved}</p>
         </div>
         <div class="spread">
-          {lead.map(story => <Story {story} {locale} placement="research" />)}
+          {lead.map(story => <Story {story} {locale} placement={researchPublished ? "research" : "lead"} />)}
           {rail.length > 0 && <div class="side-stories">
-            {rail.map(story => <Story {story} {locale} placement="selection" />)}
+            {rail.map(story => <Story {story} {locale} placement={researchPublished ? "selection" : "rail"} />)}
           </div>}
         </div>
         {illustrated.length > 0 && <div class="portfolio">

@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import { researchPublished } from "@/data/research/publication";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { aboutFor } from "@/data/about";
 import { practiceCopy } from "@/components/home/practice-copy";
@@ -136,7 +137,7 @@ const iconMap: Record<string, string> = {
           </div>
           <blockquote class="quote-block">&ldquo;{about.beliefQuote}&rdquo;</blockquote>
           <p class="copy">{about.beliefBody}</p>
-          <a class="back-link" href={localizedPath(locale, "research")}>{copy.read} →</a>
+          {researchPublished && <a class="back-link" href={localizedPath(locale, "research")}>{copy.read} →</a>}
         </div>
       </article>
     </div>

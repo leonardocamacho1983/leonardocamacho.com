@@ -1,4 +1,5 @@
 ---
+import { researchPublished } from "@/data/research/publication";
 import type { MarkdownInstance } from "astro";
 import ResearchIndex from "@/components/research/ResearchIndex.astro";
 import { researchCopy } from "@/components/research/copy";
@@ -14,6 +15,22 @@ import "@/components/research/research.css";
 
 const locale = Astro.params.locale || "";
 if (!isLocale(locale)) return new Response(null, { status: 404 });
+if (!researchPublished) {
+  const message = locale.startsWith("pt") ? "Esta página não está disponível."
+    : locale === "fr-fr" ? "Cette page est indisponible." : "This page is unavailable.";
+  const archive = localizedPath(locale, "writing");
+  // Provide a body so Astro keeps the noindex headers on this 404.
+  const html = `<!doctype html><html lang="${mapHtmlLang(locale)}">
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>404 · Leonardo Camacho</title><meta name="robots" content="noindex">
+    <main style="margin:15vh auto;max-width:36rem;padding:1.5rem;font:1.25rem Georgia,serif">
+      <h1>${message}</h1><a style="color:#790321" href="${archive}">The Archive →</a>
+    </main></html>`;
+  return new Response(html, {
+    status: 404,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
+}
 const canonicalPath = localizedPath(locale, "research");
 const localeLinks = localeLinksForPath(canonicalPath, locale);
 const { issue, issueHeading, companies } = researchFor(locale);

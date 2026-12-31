@@ -1,3 +1,4 @@
+import { researchPublished } from "@/data/research/publication";
 import mare from "@/assets/archive/mare.webp";
 import avioes from "@/assets/archive/avioes.webp";
 import carimbo from "@/assets/archive/carimbo.webp";
@@ -55,20 +56,22 @@ export interface Story {
 export function curateArchive(
   locale: LocaleKey, posts: PostCardDTO[], categories: CategoryDTO[], edition: InsightEdition | null,
 ) {
-  const { issue, issueHeading, companies } = researchFor(locale);
-  const copy = researchCopy[locale];
   const lead: Story[] = [];
   const selections: Story[] = [];
   const illustrated: Story[] = [];
   const rest: Story[] = [];
   const selectionKeys = ["architecture-durable-companies", "managerial-plasticity", "the-trap-structure"];
-  lead.push({
+  if (researchPublished) {
+    const { issue, issueHeading, companies } = researchFor(locale);
+    const copy = researchCopy[locale];
+    lead.push({
       title: issueHeading[0], emphasis: issueHeading[1], href: localizedPath(locale, "research"), label: copy.publication,
       excerpt: copy.teaser, question: copy.question,
       category: categories.find(c => c.translationKey === "research")?.slug ?? "research",
       detail: Object.keys(companies).length + " " + copy.companies,
       art: { src: issue.cover, alt: issue.alt }, topics: issue.source + " " + issue.deck,
-  });
+    });
+  }
   const groupedNotes = new Set(posts.flatMap(post => post.noteSlugs ?? []));
   for (const post of posts) {
     const collection = post.slug === edition?.insight.slug;
@@ -89,6 +92,11 @@ export function curateArchive(
   }
 
   const rail = selections.filter(Boolean);
+  if (!researchPublished) {
+    const first = rail.shift() ?? illustrated.shift();
+    if (first) lead.push(first);
+    rail.push(...illustrated.splice(0, Math.max(0, 2 - rail.length)));
+  }
   rest.unshift(...illustrated.splice(3));
   const stories = [...lead, ...rail, ...illustrated, ...rest];
   return { lead, rail, illustrated, rest, stories };

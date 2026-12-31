@@ -13,7 +13,7 @@ This project uses a simple indexing baseline for both traditional search engines
 - Locale content pages are indexable:
   - `/:locale`
   - `/:locale/about`
-  - `/:locale/research`
+  - `/:locale/research` only after author approval. The current issue is a draft.
   - `/:locale/writing`
   - `/:locale/writing/:slug`
   - `/:locale/privacy`
@@ -26,7 +26,7 @@ This project uses a simple indexing baseline for both traditional search engines
 
 ## Localization release loop
 
-The site renders its pages from the repository. The published post bodies, diagrams, collections, excerpts and SEO fields come from Sanity. Edit a post through Studio. Files in `src/data/writing` are release inputs and local editorial previews. The one-time migration in `scripts/prepare-archive-release.mjs` targets the original 44 seed documents and checks their revisions. Never replay it for routine updates.
+The site renders its pages from the repository. The first research issue has a separate publication decision in `src/data/research/publication.ts`. While in draft, the page returns 404 with noindex. Its illustrations stay outside the public build and it has no entry in the archive, homepage, navigation, sitemap or AI directory. After the author approves all editions, change that setting and rebuild. The published post bodies, diagrams, collections, excerpts and SEO fields come from Sanity. Edit a post through Studio. Files in `src/data/writing` are release inputs and local editorial previews. The one-time migration in `scripts/prepare-archive-release.mjs` targets the original 44 seed documents and checks their revisions. Never replay it for routine updates.
 
 1. Save the current production sitemap outside the repository. Inventory published Sanity posts by `translationKey` and locale. Keep drafts and preview-only documents out of the public set.
 2. Check body, title, summary, captions, sources and cross-links in each edition. Keep existing public slugs. A collection references notes of the same locale in reading order.

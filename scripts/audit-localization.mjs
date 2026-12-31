@@ -2,12 +2,16 @@
 import { readFileSync } from "node:fs";
 import { parse } from "parse5";
 import { LOCALES } from "../src/lib/locales.ts";
+import { researchPublished } from "../src/data/research/publication.ts";
 
 const canonical = "https://www.leonardocamacho.com";
 const flags = process.argv.slice(2);
 const [base, baseline] = flags.filter(arg => !arg.startsWith("--"));
 const origin = new URL(base || canonical).origin;
 const testImages = flags.includes("--images");
+const review = flags.includes("--review");
+// In review mode only the approved Sanity material may appear in the archive.
+const researchExpected = researchPublished && !review;
 const languages = LOCALES.map(l => l.key);
 const failures = [];
 const check = (ok, path, reason) => { if (!ok) failures.push({ path, reason }); };
@@ -33,7 +37,10 @@ check(new Set(urls).size === urls.length, "/sitemap.xml", "duplicate URLs");
 check(robots.includes("Sitemap: " + canonical + "/sitemap.xml") && !/^Disallow:\s*\/\s*$/m.test(robots), "/robots.txt", "sitemap or access");
 if (baseline) for (const url of locs(readFileSync(baseline, "utf8"))) check(urls.includes(url), url, "previous URL missing from new sitemap");
 for (const locale of languages) {
-  for (const suffix of ["", "/about", "/writing", "/privacy", "/research"]) {
+  const researchPath = "/" + locale + "/research";
+  check(urls.includes(canonical + researchPath) === researchExpected, researchPath, "sitemap visibility");
+  check(directory.includes(canonical + researchPath) === researchExpected, researchPath, "llms.txt visibility");
+  for (const suffix of ["", "/about", "/writing", "/privacy"]) {
     const path = "/" + locale + suffix;
     check(urls.includes(canonical + path), path, "missing from sitemap");
   }
@@ -56,12 +63,20 @@ async function inspect(path) {
   const flow = welcome.includes(path);
   const [,locale,section,slug] = path.split("/");
   const isPost = section === "writing" && Boolean(slug);
+  const archive = section === "writing" && !slug;
+  const cards = [];
+  if (!researchExpected) {
+    check(!/\/(?:pt-br|pt-pt|fr-fr|en-us|en-gb)\/research(?:["'?#/]|$)|vendas-capa|vendas-celular|o-que-vendas-ja-sabia|pesquisa-compras-hospitalares/i.test(html),
+      path, "draft research referenced in HTML");
+  }
   const ids = new Set(), alternate = new Map(), meta = {}, schema = [], canonicals = [];
   let key, lang, title, headings = 0, chapters = 0, diagrams = 0;
   check(!/This seed content is a placeholder|Replace it with the final article body|Lorem ipsum/i.test(html), path, "placeholder");
   for (const node of walk(parse(html))) {
     const a = Object.fromEntries(node.attrs.map(({name, value}) => [name, value]));
     if (a.id) ids.add(a.id);
+    if (archive && a.class?.split(" ").includes("archive-item")) cards.push(a);
+    if (archive && !researchExpected) check(a["data-filter"] !== "research", path, "draft research filter");
     if (a["data-translation-key"]) {
       key = a["data-translation-key"];
       check(a["data-post-slug"] === slug, path, "wrong post slug");
@@ -105,6 +120,13 @@ async function inspect(path) {
     check(alternate.get(locale) === url, path, "self alternate");
     if (section !== "privacy") check(directory.includes("(" + url + ")"), path, "missing from llms.txt");
   }
+  if (review && archive) {
+    const listed = schema.find(s => s["@type"] === "ItemList")?.itemListElement?.map(item => item.url) ?? [];
+    const expected = urls.filter(item => item.startsWith(url + "/"));
+    check(cards.length === 9 && cards.filter(card => !("hidden" in card)).length === 3 &&
+      cards.filter(card => "data-in-collection" in card).length === 6, path, "expected three visible titles and six notes");
+    check(listed.length === 9 && expected.length === 9 && expected.every(item => listed.includes(item)), path, "unapproved or missing archive entries");
+  }
   if (section === "research") {
     const issue = schema.find(s => s["@type"] === "PublicationIssue");
     check(chapters === 6 && issue?.hasPart?.length === 6 && issue.isBasedOn?.name && [...ids].filter(id => /^caso-[a-z]$/.test(id)).length === 10, path, "chapters, cases or source");
@@ -138,7 +160,7 @@ const reviewed = new Set([
   ...Array.from({ length: 6 }, (_, index) => "strategic-clarity-note-" + (index + 1)),
 ]);
 for (const key of reviewed) check(groups.has(key), key, "approved material missing");
-if (flags.includes("--review")) {
+if (review) {
   for (const key of groups.keys()) check(reviewed.has(key), key, "outside the current review selection");
 }
 for (const [path, page] of pages) {
@@ -148,13 +170,23 @@ for (const [path, page] of pages) {
     check(dest && dest.key === page.key && [...page.alternate].every(([l,url]) => dest.alternate.get(l) === url), path, "non-reciprocal alternate " + lang);
   }
 }
+if (!researchExpected) {
+  for (const locale of languages) {
+    const path = "/" + locale + "/research";
+    try {
+      const res = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(15000) });
+      check(res.status === 404 && /noindex/i.test(res.headers.get("x-robots-tag") || ""), path, "draft research page is reachable or missing noindex");
+      await res.body?.cancel();
+    } catch (err) { failures.push({ path, reason: err.message }); }
+  }
+}
 for (const [path, expected] of Object.entries(aliases)) {
   try {
     const res = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(15000) });
     const location = res.headers.get("location");
     const target = location && new URL(location, origin);
     check([301, 308].includes(res.status) && target?.origin === origin && target.pathname === expected &&
-      pages.has(expected), path, "incorrect research redirect");
+      pages.has(expected) === researchExpected, path, "incorrect research redirect");
     await res.body?.cancel();
   } catch (err) { failures.push({ path, reason: err.message }); }
 }
@@ -194,6 +226,6 @@ if (testImages) {
 }
 const posts = [...groups.values()].reduce((n, group) => n + group.size, 0);
 const report = { origin, checkedAt: new Date().toISOString(), urls: urls.length, pages: pages.size, posts,
-  families: groups.size, researchRedirects: Object.keys(aliases).length, confirmations: confirmations.length, links: allLinks.length, images: images.size, testedImages: testImages, failures };
+  families: groups.size, researchExpected, researchRedirects: Object.keys(aliases).length, confirmations: confirmations.length, links: allLinks.length, images: images.size, testedImages: testImages, failures };
 console.log(JSON.stringify(report, null, 2));
 if (failures.length) process.exitCode = 1;
