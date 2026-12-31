@@ -1,0 +1,40 @@
+---
+import type { LocaleKey } from "@/lib/locales";
+import { researchFor } from "@/data/research/01/localized";
+import { comparison } from "./comparison";
+
+interface Props { locale: LocaleKey }
+const { locale } = Astro.props;
+const { companies } = researchFor(locale);
+const { steps, columns, title, legend, and, caption } = comparison[locale];
+const anchors = ["compra", "integracao", "capacidades", "transformacao", "validacao"];
+const keys = Object.keys(columns) as (keyof typeof columns)[];
+---
+<figure id="modelo" aria-labelledby="modelo-titulo">
+  <h3 id="modelo-titulo">{title}</h3>
+  <fieldset>
+    <legend>{legend}</legend>
+    {keys.map((a, i) => {
+      const b = keys[(i + 1) % keys.length];
+      return (
+        <label>
+          <input type="radio" name="comparacao" value={a + b} checked={i === 0}
+            aria-label={`${a} ${and} ${b}, ${companies[a].title} ${and} ${companies[b].title}`} />
+          <span>{a} {and} {b}</span>
+        </label>
+      );
+    })}
+  </fieldset>
+  <div class="matrix" aria-live="polite">
+    <div class="matrix-head">
+      {keys.map(key => <a data-column={key} href={`#caso-${key.toLowerCase()}`}>{key} · {companies[key].title}</a>)}
+    </div>
+    {steps.map((label, i) => (
+      <div class="matrix-row">
+        <a href={`#${anchors[i]}`}>{label}</a>
+        {keys.map(key => <div data-column={key}><span class="case-prefix">{key} · </span>{columns[key][i]}</div>)}
+      </div>
+    ))}
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

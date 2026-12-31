@@ -1,4 +1,6 @@
 ---
+import { localizedPath } from "@/lib/locales";
+import { practiceCopy } from "@/components/home/practice-copy";
 import { formatReadTime } from "@/lib/format";
 import type { LaunchVariantProps } from "../types";
 
@@ -102,7 +104,7 @@ const hasCoverlines = coverlines.length > 0;
       <p class="launch-v1__sub">{copy.subtitle}</p>
       <hr />
 
-      <form class="launch-v1__form" method="POST" action="/api/newsletter/subscribe" data-launch-form>
+      <form class="launch-v1__form" method="POST" action="/api/newsletter/subscribe" id="signupForm" data-launch-form>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="source" value={sourceValue} />
         <input type="hidden" name="variant" value={variant} />
@@ -113,12 +115,17 @@ const hasCoverlines = coverlines.length > 0;
       <p class="launch-v1__note">{copy.footerNote}</p>
 
       <a class="launch-v1__archive-link" data-launch-latest-link href={archivePath}>{copy.secondaryLink}</a>
+      <a class="launch-v1__archive-link" href={localizedPath(locale, "research")}>{practiceCopy[locale].research}</a>
     </div>
   </section>
 
 </main>
 
 <style>
+  [data-launch-latest-link] + a {
+    margin-inline-start: 1.25em;
+  }
+
   .launch-v1 {
     position: relative;
     width: 100vw;
@@ -493,9 +500,8 @@ const hasCoverlines = coverlines.length > 0;
   @media (max-width: 1040px) {
     .launch-v1 {
       grid-template-columns: 1fr;
-      grid-template-rows: 52svh 48svh;
-      height: 100svh;
-      overflow: hidden;
+      grid-template-rows: 52svh minmax(48svh, auto);
+      height: auto;
     }
 
     .launch-v1__left {
@@ -531,8 +537,6 @@ const hasCoverlines = coverlines.length > 0;
 
     .launch-v1__right-inner {
       width: min(560px, calc(100% - 36px));
-      max-height: 100%;
-      overflow: hidden;
     }
 
     .launch-v1__byline {

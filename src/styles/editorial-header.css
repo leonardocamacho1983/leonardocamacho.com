@@ -1,0 +1,118 @@
+/* Cabeçalho da home aprovada em site-l-impacto/editorial.
+   Os controles de idioma e tema já usam os mesmos estilos em components.css. */
+@font-face {
+  font-family: LCDM;
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+[data-editorial] {
+  --cover-width: min(89vw, 1100px);
+  --color-bg: #f8f5ef;
+  --menu-ink: #211c18;
+  --menu-accent: #862038;
+  --menu-line: #c8bfb2;
+  --menu-panel: #efeae2;
+}
+
+html[data-theme="dark"] [data-editorial] {
+  --color-bg: #171a33;
+  --menu-ink: #ebe5db;
+  --menu-accent: #f0a399;
+  --menu-line: #43445a;
+  --menu-panel: #25253a;
+}
+
+[data-editorial] .site-header {
+  color: var(--menu-ink);
+  font: 400 15px/1.45 LCDM, Arial, sans-serif;
+}
+[data-editorial] .site-header__inner {
+  position: relative;
+  width: var(--cover-width);
+  max-width: none;
+  padding: clamp(21px, 2vw, 30px) 0;
+}
+[data-editorial] .site-header__row { grid-template-columns: 1fr auto 1fr; }
+[data-editorial] .site-nav { display: flex; gap: clamp(15px, 1.72vw, 24px); }
+[data-editorial] .site-nav__link {
+  font-size: clamp(14px, 1.16vw, 16px);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+[data-editorial] .site-nav__link[aria-current="page"] { color: var(--menu-accent); }
+[data-editorial] .site-brand {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+[data-editorial] .signature { width: clamp(202px, 18vw, 254px); height: auto; }
+[data-editorial] .dark-logo,
+html[data-theme="dark"] [data-editorial] .light-logo { display: none; }
+html[data-theme="dark"] [data-editorial] .dark-logo { display: block; }
+[data-editorial] .site-brand__subtitle {
+  margin: 0;
+  font-size: clamp(12px, 1vw, 14px);
+  letter-spacing: .012em;
+}
+[data-editorial] .header-controls { gap: 12px; }
+[data-editorial] .mobile-toggle, [data-editorial] .mobile-nav { display: none; }
+[data-editorial] .site-header button { cursor: pointer; }
+[data-editorial] .language-switch__trigger { display: flex; position: relative; line-height: 1; }
+[data-editorial] .language-switch__trigger::after { content: ""; position: absolute; inset: -10px -2px; }
+[data-editorial] .language-switch__menu-head { line-height: 1.15; }
+[data-editorial] .language-switch__option-label, [data-editorial] .language-switch__option-region { line-height: 18px; }
+
+@media (max-width: 940px) {
+  [data-editorial] { --cover-width: 91vw; }
+  [data-editorial] .site-nav { gap: 15px; }
+  [data-editorial] .site-nav__link { font-size: 14px; }
+}
+@media (max-width: 830px) {
+  [data-editorial] .site-header__row { grid-template-columns: 32px 1fr auto; gap: 10px; }
+  [data-editorial] .site-nav { display: none; }
+  [data-editorial] .mobile-toggle { display: inline-grid; justify-self: start; padding: 6px 4px; }
+  [data-editorial] .site-brand { justify-self: start; align-items: flex-start; text-align: left; }
+  [data-editorial] .site-brand__subtitle { font-size: 11px; }
+  [data-editorial] .signature { width: min(42vw, 194px); }
+  [data-editorial] .header-controls { gap: 9px; }
+  [data-editorial] .language-switch__menu { right: -6px; }
+  [data-editorial] .mobile-nav.is-open {
+    display: block;
+    position: absolute;
+    width: 100%;
+    top: 96%;
+    z-index: 20;
+    padding: 12px 18px 17px;
+    border: 1px solid var(--menu-line);
+    border-radius: 12px;
+    background: var(--menu-panel);
+  }
+  [data-editorial] .mobile-nav.is-open .mobile-nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  [data-editorial] .mobile-nav__inner a { font-size: 15px; padding-block: 12px; }
+}
+@media (max-width: 680px) {
+  [data-editorial] { --cover-width: calc(100vw - 38px); }
+  [data-editorial] .site-header__inner { padding-block: 17px; }
+  [data-editorial] .header-controls { gap: 8px; }
+  [data-editorial] .language-switch__menu { right: -9px; }
+}
+@media (max-width: 364px) {
+  [data-editorial] { --cover-width: calc(100vw - 28px); }
+  [data-editorial] .site-header__row { gap: 5px; grid-template-columns: 28px 1fr auto; }
+  [data-editorial] .signature { width: 41vw; }
+  [data-editorial] .site-brand__subtitle { font-size: 9px; }
+  [data-editorial] .header-controls { gap: 5px; }
+  [data-editorial] .language-switch__menu { right: -25px; }
+}

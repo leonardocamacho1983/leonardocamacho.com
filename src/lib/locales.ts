@@ -27,11 +27,15 @@ export const getLocaleMeta = (locale: LocaleKey) =>
 
 export const localizedPath = (
   locale: LocaleKey,
-  route: "home" | "about" | "writing" | "post" | "privacy",
+  route: "home" | "about" | "writing" | "post" | "privacy" | "research",
   slug?: string,
 ) => {
   if (route === "home") {
     return `/${locale}`;
+  }
+
+  if (route === "research") {
+    return `/${locale}/research`;
   }
 
   if (route === "about") {
@@ -49,7 +53,7 @@ export const localizedPath = (
   return `/${locale}/writing/${slug || ""}`;
 };
 
-export const routeFromPath = (pathname: string): "home" | "about" | "writing" | "post" | "privacy" => {
+export const routeFromPath = (pathname: string) => {
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length <= 1) {
     return "home";
@@ -57,6 +61,10 @@ export const routeFromPath = (pathname: string): "home" | "about" | "writing" | 
 
   if (segments[1] === "about") {
     return "about";
+  }
+
+  if (segments[1] === "research") {
+    return "research";
   }
 
   if (segments[1] === "writing" && segments.length === 2) {

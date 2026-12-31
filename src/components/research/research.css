@@ -1,0 +1,476 @@
+@font-face {
+  font-family: PesquisaPlay;
+  src: url("@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: PesquisaPlay;
+  src: url("@fontsource/playfair-display/files/playfair-display-latin-600-italic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: PesquisaSans;
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: PesquisaSans;
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+.page-shell:has(#pesquisa), html:has(#pesquisa) { background: var(--paper); }
+html:has(#pesquisa) { color-scheme: light; }
+html[data-theme="dark"]:has(#pesquisa) { color-scheme: dark; }
+#pesquisa {
+  width: var(--sheet);
+  margin-inline: auto;
+  color: var(--ink);
+  font: 400 var(--reference-text)/1.48 var(--ui);
+  font-synthesis: style;
+  text-rendering: optimizeLegibility;
+  padding-bottom: var(--space-36);
+}
+#pesquisa :is(h1, h2, h3, p) { margin: 0; color: inherit; }
+#pesquisa :is(h1, h2, h3) {
+  font: 700 var(--section-title)/1.06 var(--display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+#pesquisa [id] { scroll-margin-top: calc(var(--nav-height) + var(--space-16)); }
+#pesquisa a { text-underline-offset: 0.17em; text-decoration-thickness: 1px; }
+#pesquisa :is(a, summary, button):focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+#pesquisa :is(a, summary):hover { color: var(--wine); }
+#pesquisa .skip-issue {
+  position: absolute;
+  top: -100%;
+  z-index: 3;
+  background: var(--paper);
+  padding: var(--space-12);
+}
+#pesquisa .skip-issue:focus { top: var(--space-12); }
+#pesquisa .imprint {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  padding-block: 1.1% 1.55%;
+  border-bottom: 2px solid;
+}
+#pesquisa .publication {
+  font: 700 var(--mast-title)/1.12 var(--display);
+  color: var(--wine);
+  letter-spacing: -0.055em;
+  justify-self: start;
+}
+#pesquisa .signature { width: min(27vw, 390px); }
+#pesquisa .signature img { width: 100%; height: auto; }
+#pesquisa .night, [data-theme="dark"] #pesquisa .day { display: none; }
+[data-theme="dark"] #pesquisa .night { display: block; }
+#pesquisa .issue-tools {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  font: 600 var(--text-16)/1 var(--ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+#pesquisa .night-switch {
+  background: none;
+  width: 49px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+}
+#pesquisa .night-switch::before, #pesquisa .night-switch::after {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: var(--radius-9999);
+}
+#pesquisa .night-switch::before { border: 1.5px solid; height: 23px; }
+#pesquisa .night-switch::after {
+  width: 19px;
+  height: 19px;
+  background: var(--wine);
+  transform: translateX(26px);
+}
+#pesquisa .night-switch[aria-checked="true"]::after { transform: translateX(4px); }
+#pesquisa .issue-cover {
+  display: grid;
+  grid-template-columns: 53.3% 46.7%;
+  align-items: center;
+  padding-block: 1.8%;
+}
+#pesquisa .issue-cover img { width: 100%; height: auto; }
+#pesquisa .issue-cover h1 {
+  font-size: var(--lead-title);
+  letter-spacing: -0.045em;
+  word-spacing: 0.035em;
+  line-height: 1.03;
+}
+#pesquisa .issue-cover h1 em {
+  display: block;
+  color: var(--wine);
+  font: italic 600 1.13em/1.14 var(--display);
+}
+#pesquisa .issue-cover p {
+  max-width: 21.8em;
+  margin: 6.8% 8% 5.2% 0;
+  font: 400 var(--lead-deck)/1.32 var(--ui);
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+#pesquisa .issue-cover a { color: var(--wine); font: 600 var(--lead-deck)/1.4 var(--ui); }
+#pesquisa :is(.issue-cover, .story footer, .connections, .endpaper) a:hover { text-decoration: underline; }
+#pesquisa .issue-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: var(--nav-height);
+  background: var(--paper);
+  border-block: 1.5px solid;
+  font-size: var(--navigation);
+}
+#pesquisa .issue-nav a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 0.3em;
+  letter-spacing: -0.02em;
+}
+#pesquisa .issue-nav a::after { content: "↓"; }
+#pesquisa .issue-nav .above::after { content: "↑"; }
+#pesquisa .issue-grid {
+  display: grid;
+  grid-template-columns: 23% minmax(0, 1fr);
+  column-gap: 3.4%;
+  padding-block: var(--chapter-space);
+}
+#pesquisa .contents { padding-top: 3.8%; }
+#pesquisa .contents h2 { border-inline-end: 1px solid; padding-inline-end: 0.6em; }
+#pesquisa .contents ol { margin: 0; padding: 0; list-style: none; }
+#pesquisa .contents li + li { border-top: 1px solid; }
+#pesquisa .contents a {
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+  gap: var(--space-12);
+  align-items: start;
+  padding-block: 2.6%;
+  line-height: 1.32;
+}
+#pesquisa .contents li:first-child a { padding-top: 0; }
+#pesquisa .contents li:last-child a { padding-bottom: 0; }
+#pesquisa .contents .counter {
+  font: 700 var(--text-24)/1.5 var(--display);
+  color: var(--wine);
+  font-variant-numeric: lining-nums;
+}
+#pesquisa .contents strong, #pesquisa summary {
+  display: block;
+  font: 700 var(--entry-title)/1.12 var(--display);
+  letter-spacing: -0.036em;
+  text-wrap: pretty;
+}
+#pesquisa .deck { display: block; margin-top: var(--space-8); text-wrap: pretty; }
+#pesquisa .arrow { font: 400 var(--entry-title)/1 var(--ui); color: var(--wine); }
+
+#pesquisa .chapter, #pesquisa .reference { border-top: 1px solid; }
+#pesquisa .chapter aside, #pesquisa .reference header {
+  align-self: start;
+  position: sticky;
+  top: calc(var(--nav-height) + var(--space-40));
+}
+#pesquisa .chapter-number {
+  color: var(--wine);
+  font: italic 600 var(--chapter-no)/1 var(--display);
+  font-variant-numeric: lining-nums;
+}
+#pesquisa .chapter-section {
+  font: 600 var(--text-16)/1.3 var(--ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: var(--space-16);
+}
+#pesquisa .chapter-cases {
+  margin-top: var(--space-28);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-16);
+  font: 400 var(--reference-text)/1.32 var(--book);
+}
+#pesquisa :is(.chapter-cases a, .story a, .related a, .resume) {
+  color: var(--wine);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+#pesquisa :is(.chapter-cases a, .story a, .related a, .resume):hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+#pesquisa .story {
+  max-width: 31em;
+  font: 400 var(--book-text)/1.5 var(--book);
+  overflow-wrap: break-word;
+}
+#pesquisa .story h2 { font-size: var(--story-title); margin-bottom: 0.52em; }
+#pesquisa .story p, #pesquisa .story li { text-wrap: pretty; }
+#pesquisa .story p + p, #pesquisa .story li + li { margin-top: 0.95em; }
+#pesquisa .story h2 + p::first-letter {
+  float: left;
+  font: 700 var(--initial)/0.82 var(--display);
+  margin: 0.03em 0.12em 0.03em 0;
+  color: var(--wine);
+}
+#pesquisa .story h3, #pesquisa .method h3 {
+  color: var(--wine);
+  font: italic 600 var(--story-subtitle)/1.18 var(--display);
+  letter-spacing: -0.025em;
+  margin: 1.2em 0 0.52em;
+}
+#pesquisa .story figure { margin: 1.65em 0; }
+#pesquisa .story figure img { width: 100%; height: auto; }
+#pesquisa .story figcaption, #pesquisa .story footer p, #pesquisa .story table + p {
+  color: var(--sub);
+  font: 400 var(--text-16)/1.48 var(--ui);
+  margin: var(--space-14) 0 var(--space-24);
+}
+#pesquisa .story ol { padding-left: 1.1em; }
+#pesquisa .story li::marker { color: var(--wine); }
+#pesquisa .story table {
+  margin: 1.9em 0 0;
+  width: 100%;
+  font: 400 var(--reference-text)/1.38 var(--ui);
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+#pesquisa .story :is(th, td) {
+  padding: 0.7em 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: right;
+}
+#pesquisa .story :is(th, td):first-child { width: 58%; text-align: left; }
+#pesquisa .story :is(th, td) + :is(th, td) { padding-left: 0.6em; }
+#pesquisa .story th, #pesquisa .story table strong { font-weight: 600; }
+#pesquisa .story tr:last-child td, #pesquisa .story th { border-color: var(--ink); }
+#pesquisa .story footer { margin-top: 2em; border-top: 1px solid var(--hairline); }
+#pesquisa .story footer div, #pesquisa .endpaper, #pesquisa .connections {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-18);
+  font: 600 var(--text-17)/1.4 var(--ui);
+}
+#pesquisa .story footer div a { text-decoration: none; }
+#pesquisa .story footer div a:first-child { flex: none; }
+#pesquisa .story footer div a:last-child { text-align: right; }
+#pesquisa .reference { grid-template-columns: 26% minmax(0, 1fr); }
+#pesquisa .reference p, #pesquisa .connections { margin-top: 1.12em; }
+#pesquisa .reference header p { max-width: 17em; }
+#pesquisa details, #pesquisa .method dl div { border-top: 1px solid var(--hairline); }
+#pesquisa details:last-child, #pesquisa .method dl { border-bottom: 1px solid var(--hairline); }
+#pesquisa summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1.45em 1fr auto;
+  gap: 0.34em;
+  align-items: baseline;
+  padding: 0.48em 0.25em;
+  cursor: pointer;
+}
+#pesquisa summary::-webkit-details-marker { display: none; }
+#pesquisa summary i {
+  font: italic 600 var(--case-key)/1.1 var(--display);
+  font-variant-numeric: lining-nums;
+  color: var(--wine);
+}
+#pesquisa summary::after { content: "+"; font: 400 1em/1 var(--ui); color: var(--wine); }
+#pesquisa details[open] summary::after { content: "−"; }
+#pesquisa .annotation { padding: 0 0.6em 1.55em; }
+#pesquisa .annotation p:first-child { margin-top: 0.22em; }
+#pesquisa .connections { justify-content: flex-start; flex-wrap: wrap; color: var(--wine); }
+#pesquisa .connections small { margin-left: auto; color: var(--sub); font: 400 var(--text-16)/1.4 var(--ui); }
+#pesquisa .related {
+  margin-top: 1.2em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em 1.45em;
+  font: 400 var(--text-16)/1.3 var(--ui);
+}
+#pesquisa .resume { display: inline-block; margin-top: 1.1em; font-size: var(--text-16); }
+#pesquisa .method > div { max-width: 36em; }
+#pesquisa .method h3:first-child { margin-top: 0; }
+#pesquisa .method dl { margin: 1.5em 0 0; font-size: var(--text-17); }
+#pesquisa .method dl div { padding-block: 0.65em; display: grid; grid-template-columns: 6.5em 1fr; }
+#pesquisa .method dt { font-variant-numeric: tabular-nums; color: var(--sub); }
+#pesquisa .method dd { margin: 0; }
+#pesquisa .endpaper { padding-block: var(--space-24); border-top: 2px solid; color: var(--wine); }
+
+@media (max-width: 900px) {
+  #pesquisa .issue-tools, #pesquisa .chapter-section { font-size: var(--text-13); }
+  #pesquisa .contents .counter { font-size: var(--text-18); }
+  #pesquisa .contents a { grid-template-columns: 1.5em 1fr auto; }
+  #pesquisa .connections small { width: 100%; }
+}
+@media (max-width: 700px) {
+  #pesquisa { width: min(89%, 540px); }
+  #pesquisa .imprint { grid-template-columns: auto 1fr auto; gap: 2%; padding: var(--space-8) 0; }
+  #pesquisa .signature { width: min(35vw, 188px); justify-self: center; }
+  #pesquisa .publication { font-size: var(--mast-mobile); }
+  #pesquisa .issue-tools { gap: var(--space-4); font-size: var(--text-10); letter-spacing: 0.05em; }
+  #pesquisa .issue-tools span { max-width: 4.3em; line-height: 1.23; text-align: center; }
+  #pesquisa .night-switch { width: 36px; }
+  #pesquisa .night-switch::before { height: 18px; }
+  #pesquisa .night-switch::after { width: 14px; height: 14px; transform: translateX(18px); }
+  #pesquisa .issue-cover { display: block; padding-block: 6% 5%; }
+  #pesquisa .issue-cover h1 { font-size: var(--lead-title-mobile); }
+  #pesquisa .issue-cover p { margin: 5% 0 3%; max-width: none; line-height: 1.42; }
+  #pesquisa .issue-cover img { margin-top: 5%; }
+  #pesquisa .issue-nav { font-size: var(--nav-mobile); justify-content: space-between; }
+  #pesquisa .issue-nav a { gap: 0.1em; }
+  #pesquisa .issue-grid { display: block; }
+  #pesquisa .contents { padding-top: var(--space-28); }
+  #pesquisa .contents h2 { border: 0; margin-bottom: var(--space-24); }
+  #pesquisa .contents a { padding-block: var(--space-20); gap: var(--space-6); }
+  #pesquisa .deck, #pesquisa .story footer div { font-size: var(--text-16); }
+  #pesquisa .chapter aside, #pesquisa .reference header { position: static; margin-bottom: var(--space-24); }
+  #pesquisa .chapter aside { display: flex; align-items: center; gap: var(--space-14); flex-wrap: wrap; }
+  #pesquisa .chapter-section, #pesquisa .chapter-cases { margin-top: 0; }
+  #pesquisa .chapter-cases { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-18); width: 100%; }
+  #pesquisa .story table { font-size: var(--text-15); }
+  #pesquisa .story :is(th,td):first-child { width: 50%; }
+  #pesquisa .reference header p { max-width: none; margin-top: var(--space-12); }
+  #pesquisa .annotation { padding-inline: 0; }
+  #pesquisa summary { padding: var(--space-18) 0; }
+  #pesquisa .endpaper { font-size: var(--text-15); }
+}
+@media (max-width: 360px) {
+  #pesquisa .issue-nav a::after { display: none; }
+  #pesquisa .signature { width: 32vw; }
+  #pesquisa .story table { font-size: var(--text-14); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pesquisa .night-switch::after { transition: transform 150ms ease; }
+}
+@media print {
+  html[data-theme]:has(#pesquisa) { color-scheme: light; }
+  #pesquisa { width: 100%; }
+  #pesquisa .issue-nav, #pesquisa .night-switch, #pesquisa .resume, #pesquisa .story footer div { display: none; }
+  #pesquisa .chapter, #pesquisa .reference { break-before: page; }
+  #pesquisa .chapter aside, #pesquisa .reference header { position: static; }
+  #pesquisa :is(figure, table, details) { break-inside: avoid; }
+  #pesquisa :is(h2, h3) { break-after: avoid; }
+}
+
+/* Two comparable columns, with the same questions for each pair. */
+#modelo { margin: 0 0 var(--chapter-space); }
+#pesquisa #modelo h3 { font-size: var(--entry-title); }
+#modelo fieldset {
+  padding: 0;
+  margin: var(--space-20) 0;
+  display: flex;
+  align-items: center;
+  border: 0;
+  gap: var(--space-24);
+  min-width: 0;
+}
+#modelo legend {
+  float: left;
+  color: var(--sub);
+  font-size: var(--text-16);
+}
+#modelo label { cursor: pointer; }
+#modelo label span {
+  display: inline-block;
+  padding-block: var(--space-10);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+#modelo input, #modelo .case-prefix {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#modelo input:checked + span { color: var(--wine); border-color: var(--wine); }
+#modelo input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 2px; }
+#modelo .matrix-head, #modelo .matrix-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10) 5%;
+  padding-block: var(--space-18);
+  border-top: 1px solid var(--hairline);
+}
+#modelo .matrix-head {
+  background: var(--paper);
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 1;
+  font: italic 600 var(--text-24)/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+#modelo a { color: var(--wine); text-decoration: underline; text-decoration-thickness: 1px; }
+#modelo .matrix-row a { grid-column: 1/-1; font-weight: 600; justify-self: start; }
+#modelo [data-column] { font-size: var(--text-18); }
+#modelo .matrix-head [data-column] { font-size: inherit; }
+#modelo:has([value="HE"]:checked) [data-column="G"],
+#modelo:has([value="EG"]:checked) [data-column="H"],
+#modelo:has([value="GH"]:checked) [data-column="E"] { display: none; }
+#modelo:has([value="GH"]:checked) [data-column="H"] { order: 1; }
+#modelo figcaption {
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--space-16);
+  font: 400 var(--text-16)/1.42 var(--ui);
+  color: var(--sub);
+}
+@media (max-width: 900px) {
+  #modelo [data-column] { font-size: var(--text-16); }
+  #modelo .matrix-head { font-size: var(--text-20); }
+}
+@media (max-width: 550px) {
+  #modelo fieldset { margin: var(--space-16) 0; gap: var(--space-18); }
+  #modelo legend { float: none; padding: 0; }
+  #modelo .matrix-head { font-size: var(--text-17); padding-block: var(--space-10); }
+  #modelo .matrix-row { display: flex; flex-direction: column; }
+  #modelo .case-prefix { position: static; clip-path: none; color: var(--wine); font-weight: 600; }
+}
+
+#pesquisa .issue-tools { gap: clamp(8px, 1.35vw, 24px); }
+#pesquisa .issue-languages { position: relative; z-index: 3; border: 0; }
+#pesquisa .issue-languages summary {
+  display: list-item; padding: 14px 0; font: 600 13px/1.2 var(--ui);
+  letter-spacing: .04em; cursor: pointer; white-space: nowrap;
+}
+#pesquisa .issue-languages summary::after { display: none; }
+#pesquisa .issue-languages nav {
+  position: absolute; right: 0; top: 100%; background: var(--paper); border: 1px solid var(--hairline);
+  font: 400 16px/1.25 var(--ui); letter-spacing: normal; text-transform: none; width: max-content;
+}
+#pesquisa .issue-languages a { display: block; padding: 12px 18px; }
+#pesquisa .issue-languages [aria-current] { color: var(--wine); font-weight: 600; }
+#pesquisa .issue-cover > div, #pesquisa .chapter, #pesquisa .reference, #pesquisa .contents { min-width: 0; overflow-wrap: anywhere; }
+#pesquisa:lang(fr) .issue-cover h1, #pesquisa:lang(pt-PT) .issue-cover h1 { font-size: calc(var(--lead-title) * .76); }
+@media (max-width: 900px) {
+  #pesquisa .issue-tools > span { display: none; }
+}
+@media (max-width: 700px) {
+  #pesquisa:lang(fr) .issue-cover h1, #pesquisa:lang(pt-PT) .issue-cover h1 { font-size: calc(var(--lead-title-mobile) * .88); }
+  #pesquisa .issue-tools { gap: 4px; }
+  #pesquisa .issue-languages summary { font-size: 11px; }
+  #pesquisa .publication { font-size: min(4.6vw, var(--mast-mobile)); }
+  #pesquisa .issue-nav { gap: 4px; font-size: min(3.65vw, var(--nav-mobile)); }
+  #pesquisa .endpaper { flex-wrap: wrap; gap: 12px; }
+}

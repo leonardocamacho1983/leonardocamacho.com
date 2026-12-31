@@ -1,0 +1,133 @@
+---
+import { PortableText } from "astro-portabletext";
+import { archiveBlocks, articleTemplate, coverGeometry, editorialKind } from "@/lib/article-template";
+import { categoryLabel } from "@/lib/category-style";
+import { transformFlagshipBody } from "@/lib/flagship-body";
+import { mapHtmlLang, readingTime } from "@/lib/format";
+import type { InsightEdition } from "@/lib/insight-edition";
+import { localizedPath } from "@/lib/locales";
+import type { LocaleLinkDTO, PostCardDTO, PostDetailDTO } from "@/lib/types";
+import { urlFor } from "@/lib/sanity/image";
+import DurableDiagram from "../durable/DurableDiagram.astro";
+import ChannelMix from "./ChannelMix.astro";
+import ArchiveQuestion from "./ArchiveQuestion.astro";
+import FlagshipEpigraph from "../FlagshipEpigraph.astro";
+import FlagshipPullQuote from "../FlagshipPullQuote.astro";
+import ReadingBar from "./ReadingBar.astro";
+import ArchiveInsight from "./ArchiveInsight.astro";
+import "./archive-essay.css";
+
+interface Props {
+  post: PostDetailDTO;
+  author: string;
+  localeLinks: LocaleLinkDTO[];
+  related: PostCardDTO[];
+  edition?: InsightEdition | null;
+  launch?: boolean;
+}
+
+const { post, author, localeLinks, related, edition, launch = false } = Astro.props;
+const { locale, parentCollection: parent } = post;
+const launchMode = !edition && launch;
+const archive = launchMode ? `/${locale}/launch/archive` : localizedPath(locale, "writing");
+const home = launchMode ? `/${locale}/launch` : localizedPath(locale, "home");
+const template = articleTemplate(post);
+const kind = editorialKind(post.category);
+const image = coverGeometry(post.coverImage);
+const immersive = template === "flagship";
+const collection = template === "collection";
+const portrait = "/images/leonardo-camacho-ilustrado.webp";
+const cover = (width: number) => image ? urlFor(post.coverImage).width(width).quality(84).auto("format").url() : "";
+const alt = (post.coverImage as { alt?: string } | null)?.alt || [post.title, post.titleEmphasis].filter(Boolean).join(" ");
+const copy = locale.startsWith("pt")
+  ? { by: "Por", more: "Continue lendo", subscribe: "Receber a newsletter", notes: "notas", note: "nota", back: "Voltar ao Insight", next: "Próxima nota", of: "de" }
+  : locale === "fr-fr"
+    ? { by: "Par", more: "À lire aussi", subscribe: "Recevoir la newsletter", notes: "notes", note: "note", back: "Retour à l’Insight", next: "Note suivante", of: "sur" }
+    : { by: "By", more: "Continue reading", subscribe: "Subscribe to the newsletter", notes: "notes", note: "note", back: "Back to Insight", next: "Next note", of: "of" };
+const date = Number.isFinite(Date.parse(post.publishedAt))
+  ? new Intl.DateTimeFormat(mapHtmlLang(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))
+  : "";
+const components = {
+  block: { question: ArchiveQuestion },
+  type: { channelMix: ChannelMix, diagramEmbed: DurableDiagram, pullQuote: FlagshipPullQuote, epigraph: FlagshipEpigraph },
+};
+const blocks = archiveBlocks(post);
+// Legacy diagram markers belong to the text, even when its cover changes.
+const body = post.translationKey === "managerial-plasticity"
+  ? transformFlagshipBody(blocks, locale) : blocks;
+const index = parent?.notes.findIndex(n => n.slug === post.slug) ?? -1;
+const next = index >= 0 ? parent?.notes[index + 1] : null;
+const suffix = edition && Astro.url.searchParams.get("capa") === "ampla" ? "?capa=ampla" : "";
+const parentUrl = parent ? archive + "/" + parent.slug + suffix + "#nota-" + post.slug : "";
+const Content = edition?.notes.find(note => note.slug === post.slug)?.Content;
+const longRead = kind !== "note" && !collection && post.readTimeMinutes >= 4;
+---
+<div id="lc-ensaio-capa" lang={mapHtmlLang(locale)} data-article-growth="root"
+     data-template={template} data-kind={kind} data-post-slug={post.slug} data-translation-key={post.translationKey}>
+  <ReadingBar {locale} {author} {archive} {home} {localeLinks} progress={longRead}
+    story={launchMode ? undefined : { href: localizedPath(locale, "post", post.slug), title: [post.title, post.titleEmphasis].filter(Boolean).join(" ") }} />
+  {immersive && (
+    <div class="panorama">
+      <img src={cover(1600)} alt={alt} fetchpriority="high" style={{ objectPosition: image?.position }}
+        srcset={[640, 960, 1280, 1600, 2048, 2560].map(w => cover(w) + " " + w + "w").join(", ")} sizes="100vw" />
+    </div>
+  )}
+  <div class="folio">
+    <article aria-labelledby="lc-ensaio-title">
+      {collection ? (
+        <ArchiveInsight {edition} {post} {author} {archive} cover={cover(1200)} {alt} position={image?.position}
+          notesLabel={post.collectionNotes?.length === 1 ? copy.note : copy.notes} />
+      ) : template === "archive" ? (
+        <header class="front">
+          <div class="intro">
+            <h1 id="lc-ensaio-title">{post.title}{post.titleEmphasis && <> <em>{post.titleEmphasis}</em></>}</h1>
+            <p><em>{post.excerpt}</em></p>
+            <div class="by">
+              <img src={portrait} alt="" width="57" height="57" />
+              <span>{copy.by} {author}
+                <small>{date && <><time datetime={post.publishedAt}>{date}</time> · </>}{readingTime(post.readTimeMinutes, locale)}</small>
+              </span>
+            </div>
+          </div>
+          <div class="cover-image">
+            <img src={cover(900)} {alt} width="1600" height="2400" fetchpriority="high"
+              style={{ objectPosition: image?.position }}
+              srcset={[400, 640, 900, 1200, 1600].map(w => cover(w) + " " + w + "w").join(", ")}
+              sizes="(max-width: 690px) 90vw, (max-width: 1000px) 39vw, 380px" />
+          </div>
+        </header>
+      ) : (
+        <header class="opening">
+          <div class="metadata">
+            <span>{categoryLabel(post.category)}</span>
+            {parent && index >= 0 && <span>{index + 1} {copy.of} {parent.notes.length}</span>}
+            {date && <time datetime={post.publishedAt}>{date}</time>}
+            <span>{readingTime(post.readTimeMinutes, locale)}</span>
+          </div>
+          <h1 id="lc-ensaio-title">{post.title}{post.titleEmphasis && <> <em>{post.titleEmphasis}</em></>}</h1>
+          {!immersive && post.excerpt && <p class="standfirst">{post.excerpt}</p>}
+          <p class="signature">{copy.by} {author}</p>
+        </header>
+      )}
+      {parent && index >= 0 && <nav class="return"><a href={parentUrl}>← {copy.back}</a></nav>}
+      <div data-archive-consent></div>
+      {Content ? <Content /> : <PortableText value={body as never} components={components} />}
+    </article>
+    {parent && index >= 0 ? (
+      <nav class="continuation" aria-label={copy.more}>
+        <a href={parentUrl}>← {copy.back}</a>
+        {next && <a href={archive + "/" + next.slug + suffix} rel="next">{copy.next} → <em>{next.title} {next.titleEmphasis}</em></a>}
+      </nav>
+    ) : !collection && related.length > 0 && (
+      <aside class="continuation post-related">
+        <h2>{copy.more}</h2>
+        {related.slice(0, 2).map(item => <a href={archive + "/" + item.slug}>{item.title} {item.titleEmphasis} →</a>)}
+      </aside>
+    )}
+    <footer class="colophon">
+      <a href={archive} data-archive-return><em>The Archive</em></a>
+      <a href={home + "#signupForm"}>{copy.subscribe} →</a>
+      <span class="by"><img src={portrait} alt="" width="38" height="38" />{author}</span>
+    </footer>
+  </div>
+</div>

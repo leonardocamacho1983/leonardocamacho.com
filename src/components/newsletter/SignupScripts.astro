@@ -134,6 +134,8 @@
       const originalText = btn.textContent;
       const path = window.location.pathname;
       const locale = resolveKitLocale(path);
+      const error = homeForm.querySelector('[role="alert"]');
+      if (error) error.textContent = '';
 
       btn.disabled = true;
       btn.textContent = '...';
@@ -166,6 +168,7 @@
                        : path.startsWith('/fr-fr') || path.startsWith('/fr/') ? '/fr'
                        : '';
           window.location.href = buildRedirectUrl(`${prefix}/welcome`, subscriberId);
+          return;
         } else {
           trackEvent('home_subscribe_failed', {
             surface_type: 'home',
@@ -173,9 +176,6 @@
             reason: 'http_error',
             status: res.status,
           });
-          btn.textContent = 'TRY AGAIN';
-          btn.disabled = false;
-          setTimeout(() => { btn.textContent = originalText; }, 2000);
         }
       } catch {
         trackEvent('home_subscribe_failed', {
@@ -183,8 +183,13 @@
           path,
           reason: 'network_error',
         });
+      }
+      btn.disabled = false;
+      if (error) {
+        error.textContent = homeForm.dataset.errorMessage;
+        btn.textContent = originalText;
+      } else {
         btn.textContent = 'TRY AGAIN';
-        btn.disabled = false;
         setTimeout(() => { btn.textContent = originalText; }, 2000);
       }
     });

@@ -1,0 +1,540 @@
+@font-face {
+  font-family: LCPlay;
+  src: url("@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: LCPlay;
+  src: url("@fontsource/playfair-display/files/playfair-display-latin-500-italic.woff2")
+    format("woff2");
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: LCDM;
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: LCDM;
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+#lc-ensaio-capa {
+  font: 400 var(--archive-small)/1.4 var(--sans);
+  background: var(--paper);
+  color: var(--fig-ink);
+  width: 100%;
+  container-type: inline-size;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+  margin: 0 auto;
+  font-synthesis: style;
+  color-scheme: light;
+}
+#lc-ensaio-capa * {
+  box-sizing: border-box;
+}
+#lc-ensaio-capa :where(h1, h2, h3, figure, figcaption, p) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  letter-spacing: normal;
+}
+#lc-ensaio-capa img,
+#lc-ensaio-capa svg {
+  display: block;
+  max-width: 100%;
+}
+#lc-ensaio-capa [hidden] {
+  display: none !important;
+}
+#lc-ensaio-capa .mast {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding-inline: max(4.5%, (100% - 1440px) / 2);
+  min-height: var(--archive-mast-height);
+  color: var(--fig-ink);
+  background: var(--paper);
+}
+#lc-ensaio-capa .mast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 4.5%;
+  height: 1px;
+  background: var(--rule);
+}
+#lc-ensaio-capa .archive {
+  justify-self: start;
+  gap: .45em;
+  font: 500 var(--archive-mast-label)/1.2 var(--serif);
+  letter-spacing: -.025em;
+}
+#lc-ensaio-capa .mast :is(.archive,.brand,button) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+#lc-ensaio-capa .mast img {
+  width: var(--archive-logo);
+  height: auto;
+}
+#lc-ensaio-capa .tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+#lc-ensaio-capa .mast button {
+  border: 0;
+  padding: 0;
+  justify-content: center;
+  background: transparent;
+  color: inherit;
+  width: 44px;
+  cursor: pointer;
+}
+#lc-ensaio-capa .mast [role=status]:not(:empty) {
+  position: absolute;
+  right: 4%;
+  top: 100%;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--paper);
+}
+#lc-ensaio-capa .tools [role=status]:empty,
+#lc-ensaio-capa .theme[aria-checked="true"] .moon,
+#lc-ensaio-capa .theme[aria-checked="false"] .sun {
+  display: none;
+}
+#lc-ensaio-capa .progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  z-index: 1;
+  background: var(--press);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@container (max-width: 690px) {
+  #lc-ensaio-capa .mast {
+    grid-template-columns: 44px 1fr auto;
+    padding-inline: 2%;
+  }
+  #lc-ensaio-capa .archive { width: 44px; justify-content: center; }
+  #lc-ensaio-capa .archive span { display: none; }
+  #lc-ensaio-capa .mast img { width: min(41cqw, 175px); }
+  #lc-ensaio-capa .tools { gap: 0; }
+}
+@container (max-width: 380px) {
+  #lc-ensaio-capa .mast img { width: 35cqw; }
+  #lc-ensaio-capa .editions summary { font-size: var(--text-11); }
+}
+#lc-ensaio-capa .folio {
+  margin: auto;
+  max-width: var(--archive-sheet);
+  padding: 0 var(--archive-gutter) var(--archive-bottom);
+}
+#lc-ensaio-capa article {
+  margin: 0 auto;
+}
+#lc-ensaio-capa article > figure {
+  max-width: var(--archive-figure);
+}
+#lc-ensaio-capa .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+  gap: 5.6%;
+  padding-block: var(--archive-front-inset);
+  margin-bottom: var(--archive-front-space);
+  border-bottom: 1px solid var(--rule);
+}
+#lc-ensaio-capa .intro {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--archive-intro-inset);
+}
+#lc-ensaio-capa .front h1 {
+  font: 500 var(--archive-title)/1.075 var(--serif);
+  letter-spacing: -0.043em;
+  color: var(--fig-ink);
+  text-wrap: balance;
+}
+#lc-ensaio-capa .front h1 em {
+  display: block;
+  color: var(--press);
+  font-weight: 500;
+  font-family: inherit;
+  font-style: italic;
+}
+#lc-ensaio-capa .front p {
+  margin-top: var(--archive-excerpt-space);
+  font: italic 400 var(--archive-excerpt)/1.5 var(--sans);
+  letter-spacing: -0.012em;
+  color: var(--reading);
+  text-wrap: pretty;
+}
+#lc-ensaio-capa .by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--fig-ink);
+}
+#lc-ensaio-capa .front .by {
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  margin-top: var(--archive-author-space);
+  font: 400 var(--archive-author)/1.38 var(--sans);
+}
+#lc-ensaio-capa .by small {
+  display: block;
+  color: var(--fig-sub);
+  font-size: var(--archive-control);
+  margin-top: 4px;
+}
+#lc-ensaio-capa .by img {
+  width: var(--archive-portrait);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  flex: none;
+  border-radius: var(--archive-circle);
+  background: var(--portrait);
+}
+#lc-ensaio-capa .colophon .by {
+  gap: 8px;
+}
+#lc-ensaio-capa .colophon .by img {
+  width: 38px;
+}
+#lc-ensaio-capa .cover-image {
+  position: relative;
+  min-height: var(--archive-cover-height);
+  overflow: hidden;
+  background: var(--plate);
+}
+#lc-ensaio-capa .cover-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 74%;
+}
+@container (max-width:690px) {
+  #lc-ensaio-capa .front {
+    grid-template-columns: 1fr;
+    gap: 23px;
+    padding-block: var(--archive-front-inset-mobile) 0;
+    margin-bottom: var(--archive-front-space-mobile);
+    border: 0;
+  }
+  #lc-ensaio-capa .intro {
+    padding: 0;
+  }
+  #lc-ensaio-capa .front h1 {
+    font-size: var(--archive-title-mobile);
+    line-height: 1.1;
+  }
+  #lc-ensaio-capa .front p {
+    font-size: var(--archive-excerpt-mobile);
+    margin-top: 18px;
+  }
+  #lc-ensaio-capa .front .by {
+    margin-top: 22px;
+    padding-top: 14px;
+  }
+  #lc-ensaio-capa .by img {
+    width: 46px;
+  }
+  #lc-ensaio-capa .cover-image {
+    aspect-ratio: 1600/860;
+    min-height: 0;
+  }
+  #lc-ensaio-capa .cover-image img {
+    object-position: 50% 78%;
+  }
+}
+#lc-ensaio-capa article > p {
+  font: 400 var(--archive-body)/1.88 var(--sans);
+  color: var(--reading);
+  margin: 0 auto var(--archive-paragraph-space);
+  max-width: var(--archive-reading);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+#lc-ensaio-capa[data-kind="essay"] article > p:first-of-type:not(.question)::first-letter {
+  float: left;
+  font: 500 var(--archive-initial)/0.8 var(--serif);
+  padding-top: 0.08em;
+  color: var(--press);
+  margin-right: 0.08em;
+}
+#lc-ensaio-capa article > p strong {
+  font-weight: 600;
+  color: var(--fig-ink);
+}
+#lc-ensaio-capa article > h2 {
+  font: 500 var(--archive-heading)/1.16 var(--serif);
+  letter-spacing: -0.018em;
+  color: var(--fig-ink);
+  text-wrap: balance;
+  margin: var(--archive-heading-before) auto var(--archive-heading-after);
+  max-width: var(--archive-reading);
+}
+#lc-ensaio-capa article a {
+  color: var(--fig-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--fig-rule);
+}
+#lc-ensaio-capa article a:hover,
+#lc-ensaio-capa article a:focus-visible {
+  color: var(--press);
+  text-decoration-color: currentColor;
+}
+#lc-ensaio-capa article > p.question {
+  font: italic 500 var(--archive-question)/1.62 var(--serif);
+  margin-block: var(--archive-question-space);
+  padding-left: var(--archive-question-inset);
+  border-left: 3px solid var(--press);
+}
+#lc-ensaio-capa article > p.question strong {
+  font-weight: inherit;
+}
+#lc-ensaio-capa .colophon {
+  max-width: var(--archive-reading);
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 44px auto 0;
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--fig-sub);
+  font: 400 var(--archive-small)/1.5 var(--sans);
+}
+#lc-ensaio-capa .colophon em {
+  font: italic 500 var(--archive-credit)/1.4 var(--serif);
+}
+@container (max-width:610px) {
+  #lc-ensaio-capa article > p {
+    line-height: 1.76;
+  }
+}
+html[data-theme="dark"] #lc-ensaio-capa {
+  color-scheme: dark;
+}
+html[data-theme="dark"] #lc-ensaio-capa .light-logo,
+html:not([data-theme="dark"]) #lc-ensaio-capa .dark-logo {
+  display: none;
+}
+#lc-ensaio-capa .theme {
+  cursor: pointer;
+}
+#lc-ensaio-capa :focus-visible {
+  outline: 2px solid var(--press);
+  outline-offset: 3px;
+}
+
+#lc-ensaio-capa article > :is(h3, ul, ol, blockquote, .flagship-epigraph) {
+  max-width: var(--archive-reading);
+  margin: 0 auto var(--archive-paragraph-space);
+  font: 400 var(--archive-body)/1.76 var(--sans);
+  color: var(--reading);
+}
+#lc-ensaio-capa article > h3 {
+  font: 500 var(--archive-question)/1.35 var(--serif);
+}
+#lc-ensaio-capa article > :is(blockquote, .flagship-epigraph) {
+  font: italic 500 var(--archive-question)/1.62 var(--serif);
+}
+#lc-ensaio-capa .editions {
+  position: relative;
+  z-index: 1;
+  font: 600 var(--archive-small)/1.4 var(--sans);
+}
+#lc-ensaio-capa .editions summary {
+  line-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+#lc-ensaio-capa .editions nav {
+  position: absolute;
+  right: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  min-width: max-content;
+}
+#lc-ensaio-capa .editions a {
+  display: block;
+  padding-inline: 16px;
+  line-height: 44px;
+}
+#lc-ensaio-capa .editions a:hover {
+  color: var(--press);
+  background: var(--plate);
+}
+
+/* Keep consent in reading order, using the same type and rules as the captions. */
+#lc-ensaio-capa .front:has(+ [data-archive-consent] .lc-consent-banner) {
+  margin-bottom: 0;
+}
+#lc-ensaio-capa .lc-consent-banner {
+  --consent-ink: var(--fig-ink);
+  --consent-line: var(--rule);
+  max-width: var(--archive-reading);
+  margin: 0 auto var(--archive-paragraph-space);
+  padding-block: 10px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--fig-sub);
+  font: 400 var(--archive-control)/1.5 var(--sans);
+}
+@container (max-width:690px) {
+  #lc-ensaio-capa .lc-consent-banner {
+    padding-block: 16px 2px;
+  }
+}
+
+/* Only the opening varies. Keep the typographic rhythm and theme of the folio. */
+#lc-ensaio-capa .panorama {
+  position: relative;
+  height: var(--archive-panorama);
+  margin-top: calc(-1 * var(--archive-mast-height));
+  background: var(--ink);
+}
+#lc-ensaio-capa .panorama img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#lc-ensaio-capa .panorama::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 70%, var(--paper)),
+    linear-gradient(rgb(15 12 9 / .82), rgb(15 12 9 / .58) calc(var(--archive-mast-height) * .68), transparent calc(var(--archive-mast-height) * 1.85));
+}
+#lc-ensaio-capa[data-template="flagship"] .mast:not(.scrolled) {
+  background: transparent;
+  color: var(--archive-on-photo);
+}
+#lc-ensaio-capa[data-template="flagship"] .mast:not(.scrolled) :focus-visible { outline-color: currentColor; }
+#lc-ensaio-capa[data-template="flagship"] .mast:not(.scrolled) .dark-logo { display: block; }
+#lc-ensaio-capa[data-template="flagship"] .mast:not(.scrolled) .light-logo,
+#lc-ensaio-capa[data-template="flagship"] .mast:not(.scrolled)::after { display: none; }
+#lc-ensaio-capa .opening {
+  text-align: center;
+  padding: var(--archive-front-inset) 0;
+  overflow-wrap: anywhere;
+}
+#lc-ensaio-capa[data-template="flagship"] .opening { padding-top: 10px; }
+#lc-ensaio-capa .metadata {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  font: 600 var(--archive-small)/1.55 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--fig-sub);
+}
+#lc-ensaio-capa .metadata > :first-child { color: var(--press); }
+#lc-ensaio-capa .metadata > * + *::before { content: "·"; margin-right: 13px; }
+#lc-ensaio-capa .opening h1 {
+  margin: 18px auto 20px;
+  font: 500 var(--archive-opening)/1.05 var(--serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+#lc-ensaio-capa .opening h1 em { color: var(--press); }
+#lc-ensaio-capa[data-template="flagship"] .opening h1 em { display: block; }
+#lc-ensaio-capa .opening .standfirst {
+  max-width: 740px;
+  margin: 0 auto 24px;
+  font: 500 var(--archive-standfirst)/1.35 var(--serif);
+  text-wrap: balance;
+  color: var(--reading);
+}
+#lc-ensaio-capa .opening .signature { font-size: var(--archive-author); }
+#lc-ensaio-capa .opening::after {
+  content: "";
+  display: block;
+  margin: 24px auto 0;
+  width: 44px;
+  height: 2px;
+  background: var(--press);
+}
+#lc-ensaio-capa .return, #lc-ensaio-capa .continuation {
+  max-width: var(--archive-reading);
+  margin: 0 auto var(--archive-paragraph-space);
+  font-size: var(--archive-secondary);
+}
+#lc-ensaio-capa .continuation {
+  border-top: 1px solid var(--rule);
+  margin-top: 46px;
+  padding-top: 20px;
+}
+#lc-ensaio-capa .continuation h2 { font: 500 25px/1.25 var(--serif); margin-bottom: 12px; }
+#lc-ensaio-capa .continuation a, #lc-ensaio-capa .colophon a, #lc-ensaio-capa .return a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--press);
+}
+#lc-ensaio-capa .continuation a { padding-block: 8px; gap: 12px; flex-wrap: wrap; font-size: var(--text-16); }
+#lc-ensaio-capa :is(.continuation,.colophon,.mast) a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#lc-ensaio-capa article, #lc-ensaio-capa .continuation { overflow-wrap: anywhere; }
+#lc-ensaio-capa article :is(h2,h3,[id]) { scroll-margin-top: 100px; }
+#lc-ensaio-capa article > :is(blockquote,.flagship-epigraph) p { color: inherit; font: inherit; }
+#lc-ensaio-capa .durable-figure .frame.fixed-palette {
+  background: var(--archive-fixed-paper);
+}
+@container (max-width: 610px) {
+  #lc-ensaio-capa .panorama { height: var(--archive-panorama-mobile); }
+  #lc-ensaio-capa .metadata { font-size: var(--text-11); gap: 4px 7px; letter-spacing: .07em; }
+  #lc-ensaio-capa .metadata > * + *::before { margin-right: 7px; }
+  #lc-ensaio-capa .opening h1 { font-size: var(--archive-title-mobile); }
+  #lc-ensaio-capa .colophon .by { display: none; }
+}
+#lc-ensaio-capa .editions summary::-webkit-details-marker { display: none; }
+#lc-ensaio-capa .editions summary::after {
+  display: inline-block;
+  content: "";
+  margin: 0 4px 3px 7px;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+#lc-ensaio-capa .editions[open] summary::after { transform: rotate(225deg); }
+
+#lc-ensaio-capa .mast .bookmark { font-size: 1.53rem; }
+@container (max-width: 460px) {
+  #lc-ensaio-capa .mast:has(.bookmark) img { width: min(39cqw, 100%); }
+  #lc-ensaio-capa .mast:has(.bookmark) .brand { min-width: 0; padding-right: .45rem; }
+  #lc-ensaio-capa .mast:has(.bookmark) button { width: clamp(34px, 10cqw, 44px); }
+}

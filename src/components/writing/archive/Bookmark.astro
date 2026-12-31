@@ -1,0 +1,13 @@
+---
+import { BookmarkIcon } from "@sanity/icons";
+import type { LocaleKey } from "@/lib/locales";
+import { archiveCopy } from "./archive-copy";
+interface Props { locale: LocaleKey; href: string; title: string }
+const { locale, href, title } = Astro.props;
+const copy = archiveCopy[locale];
+const label = copy.save + " “" + title + "”";
+---
+<button class="bookmark" type="button" data-save={href} data-label-save={label}
+  data-label-remove={copy.remove + " “" + title + "”"} aria-label={label} title={label} aria-pressed="false">
+  <BookmarkIcon aria-hidden="true" />
+</button>

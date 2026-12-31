@@ -2,9 +2,7 @@
 export const prerender = false;
 
 import { getLocaleOrDefault, isPreviewRequest } from "@/lib/page-helpers";
-
-const isLaunchMode = import.meta.env.PUBLIC_LAUNCH_MODE === "true";
-const HomeView: any = (await import("@/components/home/EditorialHome.astro")).default;
+import PracticeHome from "@/components/home/PracticeHome.astro";
 
 const rawLocale = Astro.params.locale;
 const locale = getLocaleOrDefault(rawLocale);
@@ -12,12 +10,8 @@ if (!rawLocale || rawLocale.toLowerCase() !== locale) {
   return Astro.redirect("/en-us", 302);
 }
 
-if (isLaunchMode) {
-  return Astro.redirect(`/${locale}/launch`, 302);
-}
-
 const pathname = new URL(Astro.request.url).pathname;
 const isPreview = isPreviewRequest(Astro.cookies);
 ---
 
-<HomeView locale={locale} pathname={pathname} isPreview={isPreview} />
+<PracticeHome locale={locale} pathname={pathname} isPreview={isPreview} />

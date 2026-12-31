@@ -1,0 +1,145 @@
+---
+import type { MarkdownInstance } from "astro";
+import ResearchIndex from "@/components/research/ResearchIndex.astro";
+import { researchCopy } from "@/components/research/copy";
+import { researchFor } from "@/data/research/01/localized";
+import type { Chapter } from "@/data/research/01";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { fallbackSiteSettings } from "@/lib/fallback-content";
+import { mapHtmlLang } from "@/lib/format";
+import { localizedPath, isLocale } from "@/lib/locales";
+import { localeLinksForPath } from "@/lib/page-helpers";
+import { absoluteUrl } from "@/lib/seo";
+import "@/components/research/research.css";
+
+const locale = Astro.params.locale || "";
+if (!isLocale(locale)) return new Response(null, { status: 404 });
+const canonicalPath = localizedPath(locale, "research");
+const localeLinks = localeLinksForPath(canonicalPath, locale);
+const { issue, issueHeading, companies } = researchFor(locale);
+const copy = researchCopy[locale];
+const lang = mapHtmlLang(locale);
+const files = import.meta.glob<MarkdownInstance<Chapter>>("../../data/research/01/**/*.md", { eager: true });
+const chapters = Object.keys(files).filter(path =>
+  path.split("/").at(-2) === (locale === "pt-br" ? "01" : locale)
+).sort().map((path, i) => ({
+  ...files[path].frontmatter,
+  Content: files[path].Content,
+  number: String(i + 1).padStart(2, "0"),
+}));
+const author = "Leonardo Camacho";
+const url = absoluteUrl(canonicalPath, Astro.url, Astro.request.headers);
+const authorRef = { "@type": "Person", "@id": absoluteUrl("/", Astro.url, Astro.request.headers) + "#person", name: author };
+const structuredData = {
+  "@context": "https://schema.org", "@type": "PublicationIssue", "@id": url + "#issue",
+  url, name: issue.title, description: issue.deck, issueNumber: "01", inLanguage: lang,
+  author: authorRef, image: absoluteUrl(issue.cover, Astro.url, Astro.request.headers),
+  mainEntityOfPage: { "@id": url + "#webpage" },
+  isPartOf: { "@type": "Periodical", name: copy.publication },
+  isBasedOn: { "@type": "Thesis", name: issue.source, inLanguage: "en", author: authorRef,
+    datePublished: "2025", sourceOrganization: { "@type": "EducationalOrganization", name: "Fundação Dom Cabral" } },
+  hasPart: chapters.map(({ id, title, deck }) => ({
+    "@type": "Article", headline: title, description: deck, url: `${url}#${id}`, inLanguage: lang,
+    author: authorRef, isPartOf: { "@id": url + "#issue" },
+  })),
+};
+---
+
+<BaseLayout
+  {locale} {canonicalPath} {localeLinks} {structuredData}
+  title={`${copy.title} | ${author}`}
+  description={issue.deck}
+  settings={fallbackSiteSettings(locale)}
+  localFonts
+  openGraph={{ image: absoluteUrl(issue.cover, Astro.url, Astro.request.headers), imageAlt: issue.alt, imageWidth: 1254, imageHeight: 1254 }}
+  hideSiteChrome
+>
+  <div id="pesquisa" lang={lang} data-resume={copy.resume}>
+    <a class="skip-issue" href="#nesta-edicao">{copy.skip}</a>
+    <header class="imprint">
+      <a href="#pesquisa" class="publication">{copy.publication}</a>
+      <a class="signature" href={localizedPath(locale, "home")} aria-label={author + " · " + copy.home}>
+        <img class="day" src="/wordmarks/arquivo.svg" width="875" height="87" alt={author} />
+        <img class="night" src="/wordmarks/arquivo-claro.svg" width="875" height="87" alt={author} />
+      </a>
+      <div class="issue-tools">
+        <span>{copy.number}</span>
+        <details class="issue-languages">
+          <summary aria-label={copy.languages + " · " + lang}>{locale.toUpperCase()}</summary>
+          <nav aria-label={copy.languages}>
+            {localeLinks.map(link => (
+              <a href={link.href} lang={mapHtmlLang(link.locale)} hreflang={mapHtmlLang(link.locale)}
+                 aria-current={link.locale === locale ? "page" : undefined}>{link.label}</a>
+            ))}
+          </nav>
+        </details>
+        <button type="button" class="night-switch" data-theme-toggle role="switch" aria-checked="false" aria-label={copy.dark}></button>
+      </div>
+    </header>
+
+    <section class="issue-cover" aria-labelledby="issue-title">
+      <div>
+        <h1 id="issue-title">{issueHeading[0]} <em>{issueHeading[1]}</em></h1>
+        <p>{issue.deck}</p>
+        <a href={`#${chapters[0].id}`}>{copy.read} <span aria-hidden="true">↓</span></a>
+      </div>
+      <img src={issue.cover} width="1254" height="1254" alt={issue.alt} fetchpriority="high" />
+    </section>
+
+    <nav class="issue-nav" aria-label={copy.navigation}>
+      <a href="#nesta-edicao">{copy.here}</a>
+      <a href="#conceitos">{copy.concepts}</a>
+      <a href="#casos">{copy.cases}</a>
+      <a href="#metodo">{copy.method}</a>
+    </nav>
+
+    <section class="issue-grid contents" id="nesta-edicao" aria-labelledby="sumario-titulo">
+      <h2 id="sumario-titulo">{copy.here}</h2>
+      <ol>
+        {chapters.map(({ id, title, number, deck }) => (
+          <li>
+            <a href={`#${id}`}>
+              <span class="counter">{number}</span>
+              <span><strong>{title}</strong><span class="deck">{deck}</span></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {chapters.map(({ id, section, title, cases, source, number, Content }, i) => (
+      <article class="issue-grid chapter" id={id} aria-labelledby={`titulo-${id}`}>
+        <aside aria-label={`${copy.chapterCases} ${number}`}>
+          <div class="chapter-number">{number}</div>
+          <div class="chapter-section">{section}</div>
+          <div class="chapter-cases">
+            {cases.map((key) => (
+              <a href={`#caso-${key.toLowerCase()}`}>{copy.case} {key} · {companies[key].title}</a>
+            ))}
+          </div>
+        </aside>
+        <div class="story">
+          <h2 id={`titulo-${id}`}>{title}</h2>
+          <Content />
+          <footer>
+            <p><a href="#metodo">{copy.thesis}</a> · {source}</p>
+            <div>
+              <a href="#nesta-edicao">↑ {copy.toc}</a>
+              {i < chapters.length - 1
+                ? <a href={`#${chapters[i+1].id}`}>{chapters[i+1].title} →</a>
+                : <a href="#conceitos">{copy.concepts} →</a>}
+            </div>
+          </footer>
+        </div>
+      </article>
+    ))}
+
+    <ResearchIndex {locale} {chapters} />
+    <footer class="endpaper">
+      <a href={localizedPath(locale, "home")}>{author}</a>
+      <a href={localizedPath(locale, "writing")} lang="en">The Archive</a>
+      <a href="#pesquisa">{copy.top} ↑</a>
+    </footer>
+  </div>
+</BaseLayout>

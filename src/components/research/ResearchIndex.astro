@@ -1,0 +1,142 @@
+---
+import { researchFor } from "@/data/research/01/localized";
+import { researchCopy } from "./copy";
+import type { LocaleKey } from "@/lib/locales";
+import type { CaseId, Chapter } from "@/data/research/01";
+import Comparison from "./Comparison.astro";
+
+interface Props {
+  chapters: Chapter[];
+  locale: LocaleKey;
+}
+const { chapters, locale } = Astro.props;
+const { companies, concepts, issue } = researchFor(locale);
+const copy = researchCopy[locale];
+const pages = ["15–27", "28–35", "36–55", "56–60", "61–90", "91–93"];
+const caseIds = Object.keys(companies) as CaseId[];
+---
+
+<section class="issue-grid reference" id="conceitos" aria-labelledby="conceitos-titulo">
+  <header>
+    <h2 id="conceitos-titulo">{copy.concepts}</h2>
+    <p>{copy.model}</p>
+  </header>
+  <div>
+    <Comparison {locale} />
+    {Object.entries(concepts).map(([id, item], i) => (
+      <details id={id}>
+        <summary><i>{String(i + 1).padStart(2, "0")}</i>{item.title}</summary>
+        <div class="annotation">
+          <p>{item.definition}</p>
+          <p>{item.example}</p>
+          <div class="connections">
+            {item.cases.map((key) => <a href={`#caso-${key.toLowerCase()}`}>{copy.case} {key} →</a>)}
+            <small>{copy.thesis}, pp. {item.pages}</small>
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<section class="issue-grid reference" id="casos" aria-labelledby="casos-titulo">
+  <header>
+    <h2 id="casos-titulo">{copy.cases}</h2>
+    <p>{copy.guide}</p>
+  </header>
+  <div>
+    {caseIds.map((key) => {
+      const { title, episode, comparison, compare, concept, pages } = companies[key];
+      return (
+        <details id={`caso-${key.toLowerCase()}`}>
+          <summary><i>{key}</i>{title}</summary>
+          <div class="annotation">
+            <p>{episode}</p>
+            <p>{comparison}</p>
+            <div class="connections">
+              <a href={`#caso-${compare.toLowerCase()}`}>{copy.compare} {compare} →</a>
+              <small>{copy.appendix}, pp. {pages}</small>
+            </div>
+            <div class="related">
+              <a href={`#${concept}`}>{concepts[concept].title}</a>
+              {chapters.filter((chapter) => chapter.cases.includes(key)).map((chapter) => (
+                <a href={`#${chapter.id}`}>{chapter.title}</a>
+              ))}
+            </div>
+          </div>
+        </details>
+      );
+    })}
+  </div>
+</section>
+
+<section class="issue-grid reference method" id="metodo" aria-labelledby="metodo-titulo">
+  <header>
+    <h2 id="metodo-titulo">{copy.method}</h2>
+    <p>Fundação Dom Cabral<br />{copy.degree}<br />Nova Lima, 2025</p>
+  </header>
+  <div>
+    <h3>{copy.how}</h3>
+    <p>{copy.sample}</p>
+    <p>{copy.procedure}</p>
+    <h3>{copy.limits}</h3>
+    <p>{copy.recall}</p>
+    <p>{copy.interpretation}</p>
+    <h3>{copy.reference}</h3>
+    <p>Leonardo Camacho. <cite lang="en">{issue.source}</cite>. Fundação Dom Cabral, 2025. {copy.supervisor} Diego Antônio Bittencourt Marconatto.</p>
+    <dl>
+      {pages.map((range, i) => <div><dt>pp. {range}</dt><dd>{copy.pages[i]}</dd></div>)}
+    </dl>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById("pesquisa");
+    if (!root) return;
+    const target = () => document.getElementById(location.hash.slice(1));
+    function reveal() {
+      root.querySelectorAll(".issue-languages a").forEach(link => {
+        link.hash = target() ? location.hash : "";
+      });
+      const entry = target();
+      if (entry instanceof HTMLDetailsElement) {
+        entry.open = true;
+        entry.scrollIntoView({ block: "start" });
+      }
+    }
+    // Stable in-page bookmarks let the reader resume the paragraph after following
+    // several links through the reference sections.
+    const resume = document.createElement("a");
+    resume.textContent = "↑ " + root.dataset.resume;
+    resume.className = "resume";
+    root.querySelectorAll(".chapter a[href^='#']").forEach((link, index) => {
+      link.id = "leitura-" + index;
+    });
+    root.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const entry = document.getElementById(link.hash.slice(1));
+      if (entry instanceof HTMLDetailsElement) {
+        if (link.closest(".chapter")) resume.href = "#" + (link.closest("aside") ? link.closest("article").id : link.id);
+        if (resume.hasAttribute("href")) entry.querySelector(".annotation").append(resume);
+        entry.open = true;
+        if (link.hash === location.hash) reveal();
+      }
+    });
+    window.addEventListener("hashchange", reveal);
+    reveal();
+
+    const nav = root.querySelector(".issue-nav");
+    const links = [...nav.querySelectorAll("a")];
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    function updateNav() {
+      const bottom = nav.getBoundingClientRect().bottom - 4;
+      links.forEach((link, i) => {
+        link.classList.toggle("above", sections[i].getBoundingClientRect().top < bottom);
+      });
+    }
+    document.addEventListener("scroll", updateNav, { passive: true });
+    updateNav();
+  })();
+</script>

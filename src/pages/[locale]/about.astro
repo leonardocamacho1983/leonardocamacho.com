@@ -2,8 +2,10 @@
 export const prerender = false;
 
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getAboutPage, getSiteSettings } from "@/lib/sanity/api";
-import { urlFor } from "@/lib/sanity/image";
+import { aboutFor } from "@/data/about";
+import { practiceCopy } from "@/components/home/practice-copy";
+import portrait from "@/assets/leonardo-portrait.webp";
+import { getSiteSettings } from "@/lib/sanity/api";
 import { localizedPath } from "@/lib/locales";
 import { getLocaleOrDefault, isPreviewRequest, localeLinksForPath } from "@/lib/page-helpers";
 import { absoluteUrl } from "@/lib/seo";
@@ -16,37 +18,31 @@ if (!rawLocale || rawLocale.toLowerCase() !== locale) {
 }
 
 const isPreview = isPreviewRequest(Astro.cookies);
-const [settings, about] = await Promise.all([
-  getSiteSettings(locale, isPreview),
-  getAboutPage(locale, isPreview),
-]);
-
-const pathname = new URL(Astro.request.url).pathname;
+const settings = await getSiteSettings(locale, isPreview);
+const about = aboutFor(locale);
+const copy = practiceCopy[locale];
+const pageTitle = `${copy.about} Leonardo Camacho | ${copy.work}`;
+const description = about.introParagraphOne;
+const pathname = Astro.url.pathname;
 const localeLinks = localeLinksForPath(pathname, locale);
-
-const introImage = about.introImage
-  ? urlFor(about.introImage).width(860).height(980).fit("crop").url()
-  : "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=860&q=80";
-
-const services = Array.isArray(about.services) ? about.services : [];
-const timeline = Array.isArray(about.timeline) ? about.timeline : [];
-const galleryImages = Array.isArray(about.galleryImages) ? about.galleryImages : [];
+const { services, timeline } = about;
 const canonicalPath = `/${locale}/about`;
 const canonicalUrl = absoluteUrl(canonicalPath, Astro.url, Astro.request.headers);
-const homeUrl = absoluteUrl(`/${locale}`, Astro.url, Astro.request.headers);
+
 const aboutStructuredData = [
   {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "@id": `${canonicalUrl}#about`,
     url: canonicalUrl,
-    name: `${settings.siteTitle} | About`,
+    name: pageTitle,
     description: about.introParagraphOne,
     inLanguage: mapHtmlLang(locale),
     about: {
       "@type": "Person",
       name: settings.siteTitle,
-      url: homeUrl,
+      "@id": absoluteUrl("/", Astro.url, Astro.request.headers) + "#person",
+      url: canonicalUrl,
     },
   },
   {
@@ -57,37 +53,17 @@ const aboutStructuredData = [
         "@type": "ListItem",
         position: 1,
         name: settings.siteTitle,
-        item: homeUrl,
+        item: absoluteUrl(localizedPath(locale, "home"), Astro.url, Astro.request.headers),
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: "About",
+        name: copy.about,
         item: canonicalUrl,
       },
     ],
   },
 ];
-
-const gallery = galleryImages.length
-  ? galleryImages.map((image) => ({
-      alt: image.alt || "Gallery image",
-      src: urlFor(image).width(900).height(620).fit("crop").url(),
-    }))
-  : [
-      {
-        src: "https://images.unsplash.com/photo-1461360228754-6e81c478b882?auto=format&fit=crop&w=900&q=80",
-        alt: "Research",
-      },
-      {
-        src: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80",
-        alt: "Teaching",
-      },
-      {
-        src: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80",
-        alt: "Advisory",
-      },
-    ];
 
 const iconMap: Record<string, string> = {
   target: "◎",
@@ -103,8 +79,8 @@ const iconMap: Record<string, string> = {
   locale={locale}
   settings={settings}
   localeLinks={localeLinks}
-  title={`${settings.siteTitle} | About`}
-  description={about.introParagraphOne}
+  title={pageTitle}
+  description={description}
   canonicalPath={canonicalPath}
   isPreview={isPreview}
   structuredData={aboutStructuredData}
@@ -113,18 +89,18 @@ const iconMap: Record<string, string> = {
     <div class="container">
       <a class="back-link" href={localizedPath(locale, "home")}>{about.backToHomeLabel}</a>
 
-      <article class="card about-intro scroll-reveal" data-y="26" data-delay="40">
+      <article class="card about-intro">
         <div class="about-intro__media">
-          <img class="ken-burns-about" src={introImage} alt={settings.siteTitle} loading="eager" width="860" height="980" />
+          <img class="ken-burns-about" src={portrait.src} alt={settings.siteTitle} loading="eager" width="860" height="980" />
         </div>
         <div class="about-intro__content pad-about-hero">
           <div class="eyebrow-row">
             <span class="eyebrow-line"></span>
             <span class="eyebrow-label">{about.introKicker}</span>
           </div>
-          <h2 class="about-intro__title">
+          <h1 class="about-intro__title">
             {about.introTitle} <em>{about.introTitleEmphasis}</em>
-          </h2>
+          </h1>
           <p>{about.introParagraphOne}</p>
           <p>{about.introParagraphTwo}</p>
         </div>
@@ -141,16 +117,17 @@ const iconMap: Record<string, string> = {
         </div>
         <div>
           <div class="eyebrow-row">
-            <span class="eyebrow-label eyebrow-label--accent">{about.beliefKicker}</span>
+            <span class="eyebrow-label eyebrow-label--accent">{copy.research}</span>
           </div>
           <blockquote class="quote-block">&ldquo;{about.beliefQuote}&rdquo;</blockquote>
           <p class="copy">{about.beliefBody}</p>
+          <a class="back-link" href={localizedPath(locale, "research")}>{copy.read} →</a>
         </div>
       </article>
     </div>
   </section>
 
-  <section class="sec-featured">
+  <section class="sec-featured" id="atuacao">
     <div class="container">
       <div class="eyebrow-row eyebrow-row--spaced scroll-reveal" data-y="20" data-delay="60">
         <span class="eyebrow-line"></span>
@@ -186,17 +163,6 @@ const iconMap: Record<string, string> = {
           </article>
         ))}
       </div>
-    </div>
-  </section>
-
-  <section class="sec-featured">
-    <div class="container">
-      <div class="gallery-strip scroll-reveal" data-y="20" data-delay="80">
-        {gallery.map((image) => (
-          <img src={image.src} alt={image.alt} loading="lazy" width="900" height="620" />
-        ))}
-      </div>
-      <p class="gallery-strip__caption">{about.galleryCaption}</p>
     </div>
   </section>
 

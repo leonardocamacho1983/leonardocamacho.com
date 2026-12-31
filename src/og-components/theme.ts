@@ -24,8 +24,8 @@ export const IDENTITY_PAGE_CONTENT: Record<
   { label?: string; headlineLines: string[]; subhead: string }
 > = {
   home: {
-    headlineLines: ["Clarity for", "companies that", "want to compound."],
-    subhead: "Essays on strategy, organizations, and durable advantage.",
+    headlineLines: ["Building", "intelligence", "that compounds."],
+    subhead: "Strategy, AI engineering, and education for people and organizations.",
   },
   about: {
     label: "About",
@@ -204,3 +204,24 @@ export const formatIssueNumber = (override?: string | null): string => {
   const cleaned = (override || "01").trim().replace(/[^0-9A-Z]/gi, "").slice(0, 4);
   return cleaned || "01";
 };
+
+export function identityContent(page: IdentityPageKey, locale: LocaleKey) {
+  if (locale === "en-us") return IDENTITY_PAGE_CONTENT[page];
+  if (locale === "en-gb") {
+    const content = IDENTITY_PAGE_CONTENT[page];
+    return { ...content, subhead: content.subhead.replace("organizations", "organisations").replace(", and", " and") };
+  }
+  if (locale === "fr-fr") return {
+    home: { label: "Leonardo Camacho", headlineLines: ["Stratégie,", "IA et", "formation"], subhead: "Conseil, ingénierie logicielle et accompagnement des équipes." },
+    about: { label: "À propos", headlineLines: ["Leonardo", "Camacho"], subhead: "Parcours, recherches et travaux sur l’intelligence artificielle." },
+    writing: { label: "Écrits", headlineLines: ["The Archive"], subhead: "Essais, notes et recherches sur la stratégie et la prise de décision." },
+    privacy: { label: "Confidentialité", headlineLines: ["Vos données", "personnelles"], subhead: "Les données recueillies lors de votre inscription et leur utilisation." },
+  }[page];
+  const portugal = locale === "pt-pt";
+  return {
+    home: { label: "Leonardo Camacho", headlineLines: ["Estratégia,", "IA e", portugal ? "formação" : "educação"], subhead: portugal ? "Consultoria, engenharia de software e formação de equipas." : "Consultoria, engenharia de software e formação de equipes." },
+    about: { label: "Sobre", headlineLines: ["Leonardo", "Camacho"], subhead: portugal ? "Percurso, investigação e projetos de inteligência artificial." : "Trajetória, pesquisa e projetos de inteligência artificial." },
+    writing: { label: "Escritos", headlineLines: ["The Archive"], subhead: portugal ? "Ensaios, notas e investigação sobre estratégia e tomada de decisão." : "Artigos, notas e pesquisas sobre estratégia e tomada de decisão." },
+    privacy: { label: "Privacidade", headlineLines: ["Seus dados", "pessoais"], subhead: portugal ? "Que dados recolhemos na inscrição e como os utilizamos." : "Quais dados coletamos na inscrição e como os usamos." },
+  }[page];
+}

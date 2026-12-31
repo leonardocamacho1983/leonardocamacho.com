@@ -1,5 +1,6 @@
 ---
 import type { LocaleKey } from "@/lib/locales";
+import { practiceCopy } from "@/components/home/practice-copy";
 import { LOCALES, localizedPath } from "@/lib/locales";
 import type { LocaleLinkDTO, SiteSettingsDTO } from "@/lib/types";
 
@@ -7,21 +8,21 @@ interface Props {
   locale: LocaleKey;
   settings: SiteSettingsDTO;
   localeLinks: LocaleLinkDTO[];
+  editorial?: boolean;
 }
 
-const { locale, settings, localeLinks } = Astro.props;
+const { locale, settings, localeLinks, editorial } = Astro.props;
+const BrandTitle = "p";
+const copy = practiceCopy[locale];
+const homeLabel = locale.startsWith("pt") ? "Início" : locale === "fr-fr" ? "Accueil" : "Home";
 
 const currentLocaleMeta = LOCALES.find((item) => item.key === locale) || LOCALES[0];
 
-const resolvedLanguageOptions =
-  settings.languageOptions?.length > 0
-    ? settings.languageOptions.map((option) => ({
-        ...option,
-        href:
-          localeLinks.find((link) => link.locale === option.locale)?.href ||
-          localizedPath(option.locale, "home"),
-      }))
-    : localeLinks;
+const languageOptions = settings.languageOptions?.length ? settings.languageOptions : localeLinks;
+const resolvedLanguageOptions = languageOptions.flatMap((option) => {
+  const link = localeLinks.find((item) => item.locale === option.locale && item.available);
+  return link ? [{ ...option, href: link.href }] : [];
+});
 
 const formatLanguageOption = (option: { locale: LocaleKey; label: string; flag: string; href: string }) => {
   const regionMatch = option.label.match(/\(([^)]+)\)/);
@@ -37,15 +38,26 @@ const formatLanguageOption = (option: { locale: LocaleKey; label: string; flag: 
   };
 };
 
-const decoratedLanguageOptions = resolvedLanguageOptions.map(formatLanguageOption);
+// Missing translations lead to that language's archive, never to a placeholder article.
+const decoratedLanguageOptions = (editorial ? localeLinks : resolvedLanguageOptions).map(formatLanguageOption);
 
-const getHrefFromRoute = (route: "home" | "about" | "writing") => localizedPath(locale, route);
+const about = localizedPath(locale, "about");
+const navigation = editorial
+  ? [
+      { label: "Sobre", href: about },
+      { label: "Atuação", href: about + "#atuacao" },
+      { label: "The Archive", href: localizedPath(locale, "writing") },
+    ]
+  : settings.navigation.map(({ route }) => ({ label: route === "home" ? homeLabel : copy[route], href: localizedPath(locale, route) }));
+if (!editorial) {
+  navigation.push({ label: practiceCopy[locale].research, href: localizedPath(locale, "research") });
+}
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
     <div class="site-header__row">
-      <button class="mobile-toggle" data-mobile-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">
+      <button class="mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label={practiceCopy[locale].navigation}>
         <span class="mobile-toggle__bars">
           <span></span>
           <span></span>
@@ -53,26 +65,35 @@ const getHrefFromRoute = (route: "home" | "about" | "writing") => localizedPath(
         </span>
       </button>
 
-      <nav class="site-nav" aria-label="Main">
-        {settings.navigation.map((item) => (
-          <a class="site-nav__link" href={getHrefFromRoute(item.route)}>{item.label}</a>
+      <nav class="site-nav" aria-label={practiceCopy[locale].navigation}>
+        {navigation.map((item) => (
+          <a class="site-nav__link" href={item.href} lang={item.label === "The Archive" ? "en" : undefined}
+            aria-current={editorial && item.href === about && Astro.url.pathname === about ? "page" : undefined}>{item.label}</a>
         ))}
       </nav>
 
-      <a class="site-brand" href={localizedPath(locale, "home")}>
-        <h1 class="site-brand__title">{settings.siteTitle}</h1>
-        <p class="site-brand__subtitle">{settings.siteSubtitle}</p>
+      <a class="site-brand" href={localizedPath(locale, "home")} aria-label={editorial ? "Leonardo Camacho. Início" : undefined}>
+        <BrandTitle class="site-brand__title">
+          {editorial ? (
+            <>
+              <img class="signature light-logo" alt="Leonardo Camacho." src="/wordmarks/arquivo.svg" width="875" height="87" />
+              <img class="signature dark-logo" alt="Leonardo Camacho." src="/wordmarks/arquivo-claro.svg" width="875" height="87" />
+            </>
+          ) : settings.siteTitle}
+        </BrandTitle>
+        <p class="site-brand__subtitle">{editorial ? "Executivo e pesquisador" : copy.services[0].title}</p>
       </a>
 
       <div class="header-controls">
-        <div class="language-switch" data-language-switch>
+        {decoratedLanguageOptions.length > 1 && <div class="language-switch" data-language-switch>
           <button
             class="language-switch__trigger"
             type="button"
             data-language-trigger
             aria-haspopup="true"
             aria-expanded="false"
-            aria-label="Switch language"
+            aria-label={practiceCopy[locale].language}
+            aria-controls="language-list"
           >
             <span class="language-switch__flag">{currentLocaleMeta.flag}</span>
             <span class="language-switch__caret" aria-hidden="true">
@@ -81,9 +102,9 @@ const getHrefFromRoute = (route: "home" | "about" | "writing") => localizedPath(
               </svg>
             </span>
           </button>
-          <div class="language-switch__menu" role="menu" data-language-menu>
+          <div class="language-switch__menu" id="language-list" role="menu" data-language-menu>
             <div class="language-switch__menu-head">
-              <span>Language</span>
+              <span>{editorial ? "Idioma" : "Language"}</span>
             </div>
             <div class="language-switch__menu-list">
               {decoratedLanguageOptions.map((option, index) => {
@@ -108,9 +129,9 @@ const getHrefFromRoute = (route: "home" | "about" | "writing") => localizedPath(
               })}
             </div>
           </div>
-        </div>
+        </div>}
 
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme" role="switch" aria-checked="false">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label={copy.theme} role="switch" aria-checked="false">
           <span class="theme-toggle__thumb">
             <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <circle cx="8" cy="8" r="3.4" fill="currentColor" />
@@ -124,10 +145,10 @@ const getHrefFromRoute = (route: "home" | "about" | "writing") => localizedPath(
       </div>
     </div>
 
-    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile">
+    <nav id="mobile-nav" class="mobile-nav" aria-label={copy.navigation}>
       <div class="mobile-nav__inner">
-        {settings.navigation.map((item) => (
-          <a href={getHrefFromRoute(item.route)}>{item.label}</a>
+        {navigation.map((item) => (
+          <a class={editorial ? "site-nav__link" : undefined} href={item.href} lang={item.label === "The Archive" ? "en" : undefined}>{item.label}</a>
         ))}
       </div>
     </nav>

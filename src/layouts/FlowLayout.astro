@@ -42,7 +42,7 @@ const routeForOg = routeFromPath(canonicalPath || Astro.url.pathname);
 const identityOgPage = routeForOg === "about" || routeForOg === "writing" || routeForOg === "privacy"
   ? routeForOg
   : "home";
-const socialImage = ogImage || absoluteUrl(`/og/${identityOgPage}.png`, Astro.url, Astro.request.headers);
+const socialImage = ogImage || absoluteUrl(`/og/${identityOgPage}.png?locale=${encodeURIComponent(lang.toLowerCase())}`, Astro.url, Astro.request.headers);
 const socialImageAlt = ogImageAlt || title;
 const defaultStructuredData: Array<Record<string, unknown>> = [
   {
@@ -91,7 +91,7 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
   <meta name="twitter:image" content={socialImage}>
   <meta name="twitter:image:alt" content={socialImageAlt}>
   {schemaBlocks.map((item) => (
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(item)}></script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(item).replaceAll("<", "\\u003c")}></script>
   ))}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

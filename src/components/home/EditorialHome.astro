@@ -2,6 +2,7 @@
 import SignupScripts from "@/components/newsletter/SignupScripts.astro";
 import heroBannerAsset from "@/assets/048ace4054b2f01d8084592b379bf586ce2ee426.png";
 import { categoryLabel, categoryToneClass } from "@/lib/category-style";
+import { getInsightEdition } from "@/lib/insight-edition";
 import { formatMonthYear, mapHtmlLang } from "@/lib/format";
 import { localizedPath, type LocaleKey } from "@/lib/locales";
 import { localeLinksForPath } from "@/lib/page-helpers";
@@ -18,16 +19,19 @@ interface Props {
 
 const { locale, isPreview, pathname } = Astro.props;
 
-const [settings, home, posts] = await Promise.all([
+const [settings, home, posts, edition] = await Promise.all([
   getSiteSettings(locale, isPreview),
   getHomePage(locale, isPreview),
   getPosts(locale, isPreview),
+  getInsightEdition(locale, isPreview),
 ]);
 
 const localeLinks = localeLinksForPath(pathname, locale);
 const privacyUrl = localizedPath(locale, "privacy");
 const mainPost = home.featuredMainPost || posts[0] || null;
-const insightPost = home.featuredInsightPost || posts[1] || null;
+const insightPost = edition?.insight || home.featuredInsightPost || posts[1] || null;
+const insightMeta = edition ? `1 min · ${edition.notes.length} notas` :
+  insightPost ? formatMonthYear(insightPost.publishedAt, locale) : "";
 const recentPosts = home.featuredRecentPosts?.length
   ? home.featuredRecentPosts
   : posts.filter((post) => post.id !== mainPost?.id && post.id !== insightPost?.id).slice(0, 2);
@@ -183,17 +187,17 @@ const homeStructuredData = [
 
         <div class="featured-side">
           {insightPost ? (
-            <article class="card pad-featured-card featured-side__insight scroll-reveal" data-y="30" data-delay="180">
+            <a href={localizedPath(locale, "post", insightPost.slug)} class="card pad-featured-card featured-side__insight scroll-reveal" data-y="30" data-delay="180">
               <span class={`tag ${categoryToneClass(insightPost.category?.slug)}`}>{categoryLabel(insightPost.category)}</span>
               <div class="featured-side__insight-head">
                 <h4 class="post-title">
                   {insightPost.title}
                   {insightPost.titleEmphasis ? <><br /><em>{insightPost.titleEmphasis}</em></> : null}
                 </h4>
-                <span class="featured-side__insight-date">{formatMonthYear(insightPost.publishedAt, locale)}</span>
+                <span class="featured-side__insight-date">{insightMeta}</span>
               </div>
-              <span class="featured-side__insight-meta">{formatMonthYear(insightPost.publishedAt, locale)}</span>
-            </article>
+              <span class="featured-side__insight-meta">{insightMeta}</span>
+            </a>
           ) : null}
 
           <article class="card pad-featured-card featured-side__recent scroll-reveal" data-y="30" data-delay="220">

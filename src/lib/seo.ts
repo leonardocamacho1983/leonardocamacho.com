@@ -24,48 +24,13 @@ const parseConfiguredOrigin = (value: string | undefined): string | null => {
   }
 };
 
-const requestHeaderOrigin = (headers?: Headers): string | null => {
-  if (!headers) {
-    return null;
-  }
-
-  const forwardedHost = headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const host = forwardedHost || headers.get("host")?.split(",")[0]?.trim();
-  if (!host) {
-    return null;
-  }
-
-  const forwardedProto = headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  const protocol = forwardedProto || "https";
-  return parseConfiguredOrigin(`${protocol}://${host}`);
-};
-
-export const siteOrigin = (requestUrl?: URL, requestHeaders?: Headers): string => {
-  const vercelProductionOrigin = parseConfiguredOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL);
-  if (vercelProductionOrigin) {
-    return vercelProductionOrigin;
-  }
-
-  const vercelDeploymentOrigin = parseConfiguredOrigin(process.env.VERCEL_URL);
-  if (vercelDeploymentOrigin) {
-    return vercelDeploymentOrigin;
-  }
-
-  const requestOrigin = requestHeaderOrigin(requestHeaders);
-  if (requestOrigin) {
-    return requestOrigin;
-  }
-
-  const configured = parseConfiguredOrigin(import.meta.env.PUBLIC_SITE_URL);
-  if (configured) {
-    return configured;
-  }
-
-  if (requestUrl && !LOCAL_HOSTS.has(requestUrl.hostname)) {
-    return normalizeOrigin(requestUrl.origin);
-  }
-
-  return "http://localhost:4321";
+// Keep canonical URLs on the configured public domain, even on preview hosts.
+export const siteOrigin = (requestUrl?: URL, _requestHeaders?: Headers): string => {
+  const configured = parseConfiguredOrigin(process.env.PUBLIC_SITE_URL || import.meta.env?.PUBLIC_SITE_URL);
+  if (configured) return configured;
+  if (process.env.VERCEL === "1") return "https://www.leonardocamacho.com";
+  return parseConfiguredOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL)
+    || (requestUrl && LOCAL_HOSTS.has(requestUrl.hostname) ? requestUrl.origin : "https://www.leonardocamacho.com");
 };
 
 export const absoluteUrl = (path: string, requestUrl?: URL, requestHeaders?: Headers): string => {

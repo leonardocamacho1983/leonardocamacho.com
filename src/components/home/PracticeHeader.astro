@@ -1,0 +1,66 @@
+---
+import { ChevronDownIcon, CloseIcon, MenuIcon, MoonIcon, SunIcon } from "@sanity/icons";
+import { localizedPath, type LocaleKey } from "@/lib/locales";
+import { mapHtmlLang } from "@/lib/format";
+import type { LocaleLinkDTO } from "@/lib/types";
+import { practiceCopy } from "./practice-copy";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/playfair-display/latin-500.css";
+import "@fontsource/playfair-display/latin-500-italic.css";
+import "@fontsource/playfair-display/latin-700.css";
+import "./practice-shell.css";
+
+interface Props {
+  locale: LocaleKey;
+  localeLinks: LocaleLinkDTO[];
+  archive?: boolean;
+}
+const { locale, localeLinks, archive = false } = Astro.props;
+const copy = practiceCopy[locale];
+const canonicalPath = localizedPath(locale, "home");
+const home = archive ? canonicalPath : "";
+const writing = localizedPath(locale, "writing");
+const navigation = [
+  { label: copy.work, href: home + "#atuacao" },
+  { label: copy.projects, href: home + "#projetos" },
+  { label: copy.writing, href: writing },
+  { label: "Newsletter", href: archive ? "#archive-newsletter" : "#newsletter" },
+  { label: copy.about, href: localizedPath(locale, "about") },
+];
+---
+<header class="masthead">
+  <a href={canonicalPath} class="signature">
+    <img class="day" src="/wordmarks/arquivo.svg" width="875" height="87" alt="Leonardo Camacho." />
+    <img class="night" src="/wordmarks/arquivo-claro.svg" width="875" height="87" alt="Leonardo Camacho." />
+    <em lang="en">Building intelligence that compounds.</em>
+  </a>
+  <button class="hamburger" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label={copy.navigation}>
+    <MenuIcon aria-hidden="true" /><CloseIcon aria-hidden="true" />
+  </button>
+  <nav id="mobile-nav" aria-label={copy.navigation}>
+    {navigation.map(item => <a href={item.href} aria-current={archive && item.href === writing ? "page" : undefined}>{item.label}</a>)}
+  </nav>
+  <div class="language" data-language-switch>
+    <button type="button" data-language-trigger aria-expanded="false" aria-label={copy.language + " · " + mapHtmlLang(locale)} aria-controls="languages">
+      {locale.slice(0, 2).toUpperCase()}<ChevronDownIcon aria-hidden="true" />
+    </button>
+    <div id="languages" data-language-menu>
+      {localeLinks.map(link =>
+        <a href={link.href} lang={link.locale} hreflang={link.locale} aria-current={link.locale === locale ? "page" : undefined}>{link.label}</a>
+      )}
+    </div>
+  </div>
+  {archive && <button type="button" class="mode" aria-label={copy.theme} title={copy.theme} data-theme-toggle role="switch" aria-checked="false">
+    <MoonIcon aria-hidden="true" /><SunIcon aria-hidden="true" />
+  </button>}
+</header>
+
+<script>
+  const home = document.querySelector(".practice");
+  // The shared language menu stops click propagation. Close the mobile menu first.
+  home?.querySelector("[data-language-trigger]")?.addEventListener("click", () => {
+    home.querySelector<HTMLButtonElement>('[data-mobile-toggle][aria-expanded="true"]')?.click();
+  });
+</script>

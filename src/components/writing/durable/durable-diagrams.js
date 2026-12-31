@@ -1,30 +1,9 @@
 // Keep diagram labels at reading size by laying them out at the actual frame width.
 function mountDiagrams(root) {
-  const t = {
-    start: "Oportunidades de venda de ciclo longo",
-    pursued: "A equipe apresenta uma proposta",
-    skipped: "A equipe decide não concorrer",
-    seen: "Vitória ou derrota",
-    unseen: "Teria vencido?",
-    counts: "Entra no cálculo da taxa de sucesso",
-    absent: "Fica fora do cálculo",
-    alt2: "Diante de uma venda de ciclo longo, a equipe pode concorrer e registrar uma vitória ou derrota. Se desistir antes de fazer uma proposta, o resultado de uma eventual disputa permanece desconhecido.",
-    changed: "foram reconfiguradas depois",
-    unchanged: "não foram",
-    alt3: "Cada símbolo representa uma unidade de negócio. Das sete unidades de origem interna que desenvolveram novas linhas de produtos, cinco foram reconfiguradas depois e duas permaneceram sem nova reconfiguração no período.",
-    alt9: "As nove atividades, de A a I, estão ligadas por dependências que exigem ajustes simultâneos.",
-    alt3a:
-      "A, B e C precisam mudar juntas. Os vínculos mais fracos entre os grupos permitem adiar os demais ajustes.",
-    axis: "Receita anual em R$ milhões",
-    year: "Ano",
-    total: "Receita total",
-    group: "Negócio",
-    sim: "Dados hipotéticos",
-    select: "Consultar a receita por ano",
-    money: "milhões de reais",
-    alt5: "A receita total sobe de R$ 100 milhões para R$ 140 milhões. No primeiro ano, toda a receita vem de A. No quinto, B gera R$ 40 milhões e C, R$ 100 milhões.",
-    altTotal: "A receita anual cresce de R$ 100 milhões para R$ 140 milhões em incrementos de R$ 10 milhões.",
-  };
+  const t = {};
+  for (const figure of root.querySelectorAll(".durable-figure[data-labels]")) {
+    Object.assign(t, JSON.parse(figure.dataset.labels));
+  }
   // Use the accessible, server-rendered table as the source for the interactive plot.
   const rows = Array.from(root.querySelectorAll(".revenue-data tbody tr"), (tr) => {
     const [year, a, b, c, total] = Array.from(tr.cells, (cell) => Number(cell.textContent));
@@ -37,7 +16,7 @@ function mountDiagrams(root) {
     markers = [],
     guide,
     track;
-  const locale = "pt-BR";
+  const locale = root.lang || document.documentElement.lang;
   const fontStack = getComputedStyle(root).getPropertyValue("--sans").trim() || "Arial,sans-serif";
   const ink = "var(--fig-ink)",
     sub = "var(--fig-sub)",
@@ -463,12 +442,14 @@ function mountDiagrams(root) {
   illustrations();
   document.fonts?.ready.then(illustrations);
   let lastWidth = root.clientWidth;
+  let redraw;
   if (window.ResizeObserver)
     new ResizeObserver(([entry]) => {
       const w = entry.contentRect.width;
       if (w !== lastWidth) {
         lastWidth = w;
-        illustrations();
+        cancelAnimationFrame(redraw);
+        redraw = requestAnimationFrame(illustrations);
       }
     }).observe(root);
 }

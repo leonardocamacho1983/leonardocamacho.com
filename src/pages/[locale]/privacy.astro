@@ -10,7 +10,7 @@ import { getLocaleOrDefault, isPreviewRequest } from "@/lib/page-helpers";
 import { getSiteSettings } from "@/lib/sanity/api";
 import { absoluteUrl } from "@/lib/seo";
 
-const isLaunchMode = import.meta.env.PUBLIC_LAUNCH_MODE === "true";
+const isLaunchMode = Astro.url.searchParams.get("from") === "launch";
 
 const rawLocale = Astro.params.locale;
 const locale = getLocaleOrDefault(rawLocale);
@@ -79,98 +79,98 @@ const dict: Record<
   },
   "pt-br": {
     lang: "pt-BR",
-    title: "Politica de Privacidade da Newsletter",
-    subtitle: "Fase de lancamento",
+    title: "Política de Privacidade da Newsletter",
+    subtitle: "Fase de lançamento",
     intro:
-      "Esta politica explica o que coletamos durante o cadastro de lancamento e como isso e usado para operar The Compounding Letter.",
+      "Esta política explica o que coletamos durante o cadastro de lançamento e como isso é usado para operar The Compounding Letter.",
     collectedTitle: "O que coletamos",
     collectedItems: [
-      "Endereco de email",
-      "Idioma e origem da inscricao",
-      "Dados opcionais de perfil enviados no formulario de confirmacao",
-      "Analytics anonimo opcional, somente apos consentimento",
+      "Endereço de email",
+      "Idioma e origem da inscrição",
+      "Dados opcionais de perfil enviados no formulário de confirmação",
+      "Análise anônima opcional, somente após consentimento",
     ],
     usageTitle: "Como usamos os dados",
     usageItems: [
-      "Enviar comunicacoes de lancamento e newsletter",
-      "Melhorar relevancia editorial por idioma e perfil",
-      "Medir desempenho agregado de produto e conteudo",
+      "Enviar comunicações de lançamento e newsletter",
+      "Melhorar relevância editorial por idioma e perfil",
+      "Medir desempenho agregado de produto e conteúdo",
       "Melhorar escrita, onboarding e entregabilidade",
     ],
     rightsTitle: "Seus direitos e controle",
     rightsBody:
-      "Voce pode cancelar a inscricao a qualquer momento pelo rodape do email. Tambem pode solicitar acesso, correcao ou exclusao dos seus dados por email.",
-    returnPrompt: "Continue sua inscricao em um clique.",
-    scope: "Valida apenas para paginas de lancamento e rotas de onboarding da newsletter.",
-    launchBack: "Continuar inscricao",
-    legalBack: "Voltar para home",
-    effective: "Data de vigencia: 2 de marco de 2026",
+      "Você pode cancelar a inscrição a qualquer momento pelo rodapé do email. Também pode solicitar acesso, correção ou exclusão dos seus dados por email.",
+    returnPrompt: "Continue sua inscrição em um clique.",
+    scope: "Válida apenas para paginas de lançamento e rotas de onboarding da newsletter.",
+    launchBack: "Continuar inscrição",
+    legalBack: "Voltar ao início",
+    effective: "Data de vigência: 2 de março de 2026",
   },
   pt: {
     lang: "pt-PT",
-    title: "Politica de Privacidade da Newsletter",
-    subtitle: "Fase de lancamento",
+    title: "Política de Privacidade da Newsletter",
+    subtitle: "Fase de lançamento",
     intro:
-      "Esta politica explica o que recolhemos durante a inscricao de lancamento e como isso e usado para operar The Compounding Letter.",
+      "Esta política explica o que recolhemos durante a inscrição de lançamento e como isso é usado para operar The Compounding Letter.",
     collectedTitle: "O que recolhemos",
     collectedItems: [
-      "Endereco de email",
-      "Idioma e origem da inscricao",
-      "Dados opcionais de perfil submetidos no formulario de confirmacao",
-      "Analytics anonimo opcional, apenas apos consentimento",
+      "Endereço de email",
+      "Idioma e origem da inscrição",
+      "Dados opcionais de perfil submetidos no formulário de confirmação",
+      "Análise anónima opcional, apenas após consentimento",
     ],
     usageTitle: "Como usamos os dados",
     usageItems: [
-      "Enviar comunicacoes de lancamento e newsletter",
-      "Melhorar relevancia editorial por idioma e sinais de perfil",
-      "Medir desempenho agregado de produto e conteudo",
+      "Enviar comunicações de lançamento e newsletter",
+      "Melhorar relevância editorial por idioma e sinais de perfil",
+      "Medir desempenho agregado de produto e conteúdo",
       "Melhorar escrita, onboarding e entregabilidade",
     ],
     rightsTitle: "Direitos e controlo",
     rightsBody:
-      "Pode cancelar a subscricao a qualquer momento no rodape do email. Tambem pode pedir acesso, correcao ou eliminacao dos seus dados por email.",
-    returnPrompt: "Continue a inscricao em um clique.",
-    scope: "Aplica-se apenas as paginas de lancamento e rotas de onboarding da newsletter.",
-    launchBack: "Continuar inscricao",
-    legalBack: "Voltar a homepage",
-    effective: "Data de entrada em vigor: 2 de marco de 2026",
+      "Pode cancelar a subscrição a qualquer momento no rodapé do email. Também pode pedir acesso, correção ou eliminação dos seus dados por email.",
+    returnPrompt: "Continue a inscrição em um clique.",
+    scope: "Aplica-se apenas às páginas de lançamento e rotas de onboarding da newsletter.",
+    launchBack: "Continuar inscrição",
+    legalBack: "Voltar à página inicial",
+    effective: "Data de entrada em vigor: 2 de março de 2026",
   },
   fr: {
     lang: "fr",
-    title: "Politique de Confidentialite de la Newsletter",
+    title: "Politique de confidentialité de la newsletter",
     subtitle: "Phase de lancement",
     intro:
-      "Cette politique explique ce que nous collectons pendant l'inscription de lancement et comment ces donnees sont utilisees pour The Compounding Letter.",
+      "Cette politique explique ce que nous collectons pendant l'inscription de lancement et comment ces données sont utilisees pour The Compounding Letter.",
     collectedTitle: "Ce que nous collectons",
     collectedItems: [
       "Adresse email",
       "Langue et source d'inscription",
       "Informations de profil optionnelles soumises dans le formulaire de confirmation",
-      "Analytics anonymes optionnels, uniquement apres consentement",
+      "Mesure d’audience anonyme et facultative, uniquement après consentement",
     ],
-    usageTitle: "Comment nous utilisons les donnees",
+    usageTitle: "Comment nous utilisons les données",
     usageItems: [
       "Envoyer les emails de lancement et la newsletter",
-      "Ameliorer la pertinence editoriale selon la langue et le profil",
-      "Mesurer la performance agregee du produit et du contenu",
-      "Ameliorer l'ecriture, l'onboarding et la delivrabilite",
+      "Améliorer la pertinence editoriale selon la langue et le profil",
+      "Mesurer la performance agrégée du produit et du contenu",
+      "Améliorer l’écriture, l'onboarding et la délivrabilité",
     ],
-    rightsTitle: "Vos droits et votre controle",
+    rightsTitle: "Vos droits et votre contrôle",
     rightsBody:
-      "Vous pouvez vous desabonner a tout moment via le pied d'email. Vous pouvez aussi demander l'acces, la correction ou la suppression de vos donnees par email.",
+      "Vous pouvez vous désabonner à tout moment via le pied d'email. Vous pouvez aussi demander l’accès, la correction ou la suppression de vos données par email.",
     returnPrompt: "Continuez votre inscription en un clic.",
     scope: "Valable uniquement pour les pages de lancement et les routes d'onboarding de la newsletter.",
     launchBack: "Continuer l'inscription",
-    legalBack: "Retour a l'accueil",
+    legalBack: "Retour à l'accueil",
     effective: "Date d'effet: 2 mars 2026",
   },
 };
 
-const copy = dict[copyKey];
+const copy = { ...dict[copyKey], lang: mapHtmlLang(locale) };
 const isPreview = isPreviewRequest(Astro.cookies);
 
 const settings = isLaunchMode ? null : await getSiteSettings(locale, isPreview);
-const contactEmail = settings?.contactEmail || "hello@leonardocamacho.com";
+const contactEmail = settings?.contactEmail && !settings.contactEmail.endsWith("@example.com") ? settings.contactEmail : "hello@leonardocamacho.com";
 const siteName = settings?.siteTitle || "Leonardo Camacho";
 const canonicalPath = `/${locale}/privacy`;
 const canonicalUrl = absoluteUrl(canonicalPath, Astro.url, Astro.request.headers);
@@ -267,7 +267,7 @@ const privacyAlternates = LOCALES.map((item) => ({
             <h2>{copy.rightsTitle}</h2>
             <p>{copy.rightsBody}</p>
             <p>
-              Contact: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+              {locale.startsWith("pt") ? (locale === "pt-pt" ? "Contacto" : "Contato") : "Contact"} · <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
             </p>
           </section>
 
@@ -314,7 +314,7 @@ const privacyAlternates = LOCALES.map((item) => ({
           <h2>{copy.rightsTitle}</h2>
           <p>{copy.rightsBody}</p>
           <p>
-            Contact: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            {locale.startsWith("pt") ? (locale === "pt-pt" ? "Contacto" : "Contato") : "Contact"} · <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           </p>
           <p>{copy.effective}</p>
           <a class="privacy-back-link" href={`/${locale}`}>{copy.legalBack}</a>

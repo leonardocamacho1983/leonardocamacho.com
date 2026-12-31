@@ -21,6 +21,7 @@ const CATEGORY_LABEL_BY_KEY: Record<string, string> = {
 };
 
 const CATEGORY_LABEL_BY_LOCALE_KEY: Record<string, Record<string, string>> = {
+  "fr-fr": { essay: "ARTICLE", insight: "INSIGHT", research: "RECHERCHE", note: "NOTE" },
   "pt-br": {
     essay: "ARTIGO",
     insight: "INSIGHT",

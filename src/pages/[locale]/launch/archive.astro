@@ -5,6 +5,7 @@ import FlowLayout from "@/layouts/FlowLayout.astro";
 import LanguageSwitcher from "@/components/launch/LanguageSwitcher.astro";
 import { formatReadTime, mapHtmlLang } from "@/lib/format";
 import { getLaunchPosts } from "@/lib/launch-posts";
+import { getInsightEdition } from "@/lib/insight-edition";
 import { LOCALES } from "@/lib/locales";
 import { getLocaleOrDefault, isPreviewRequest } from "@/lib/page-helpers";
 import { getCategories, getPosts, getSiteSettings } from "@/lib/sanity/api";
@@ -18,15 +19,18 @@ if (!rawLocale || rawLocale.toLowerCase() !== locale) {
 }
 
 const isPreview = isPreviewRequest(Astro.cookies);
-const [settings, posts, categories] = await Promise.all([
+const [settings, posts, categories, edition] = await Promise.all([
   getSiteSettings(locale, isPreview),
   getPosts(locale, isPreview),
   getCategories(locale, isPreview),
+  getInsightEdition(locale, isPreview),
 ]);
 
-const launchPosts = getLaunchPosts(posts);
+const launchPosts = getLaunchPosts(posts.filter(post => !edition?.find(post.slug)));
+if (edition) launchPosts.splice(1, 0, edition.insight);
 
 const imageForPost = (post: PostCardDTO, width: number, height: number): string => {
+  if (edition?.insight.slug === post.slug) return edition.landscape.src;
   if (post.coverImage) {
     return urlFor(post.coverImage).width(width).height(height).fit("crop").auto("format").url();
   }
@@ -40,7 +44,7 @@ const responsiveImageForPost = (
   widths: number[],
 ) => ({
   src: imageForPost(post, baseWidth, baseHeight),
-  srcset: widths
+  srcset: edition?.insight.slug === post.slug ? undefined : widths
     .map((width) => {
       const scaledHeight = Math.round((baseHeight / baseWidth) * width);
       return `${imageForPost(post, width, scaledHeight)} ${width}w`;
@@ -49,8 +53,10 @@ const responsiveImageForPost = (
 });
 
 const formatPostDate = (isoDate: string): string => {
+  if (!isoDate && edition) return `${edition.notes.length} notas`;
   try {
     return new Intl.DateTimeFormat(mapHtmlLang(locale), {
+      timeZone: "UTC",
       month: "short",
       day: "2-digit",
       year: "numeric",
@@ -77,45 +83,37 @@ const launchArchiveAlternates = LOCALES.map((item) => ({
 }));
 const localeOptions = LOCALES.map((item) => ({ key: item.key, label: item.label, flag: item.flag }));
 
-const description = isSinglePost
-  ? "Launch archive with the first essay and a direct path to subscribe."
-  : "Launch archive with a simplified editorial surface while the site is still taking shape.";
+const [archiveTitle, description, back, sections] = locale.startsWith("pt")
+  ? ["Arquivo de lançamento", "Ensaios e notas de Leonardo Camacho sobre estratégia, gestão e aprendizagem.", "Voltar ao início", "Categorias do arquivo"]
+  : locale === "fr-fr"
+    ? ["Archives du lancement", "Essais et notes de Leonardo Camacho sur la stratégie, la gestion et l’apprentissage.", "Retour à l’accueil", "Catégories des archives"]
+    : ["Launch Archive", "Essays and notes by Leonardo Camacho on strategy, management and learning.", "Back to launch home", "Archive categories"];
 
 const tabs = [
-  { slug: "all", title: locale.startsWith("pt-") ? "Todos" : "All" },
+  { slug: "all", title: locale.startsWith("pt-") ? "Todos" : locale === "fr-fr" ? "Tout" : "All" },
   ...categories
     .filter((item) => launchCategorySlugs.has(item.slug))
     .map((item) => ({ slug: item.slug, title: item.title })),
 ];
 
 const launchFootnote = locale.startsWith("pt-")
-  ? "Esta e a versao de lancamento do site. A versao final incluira multimidia e ferramentas mais aprofundadas."
+  ? "Esta seleção reúne textos do lançamento do site."
   : locale.startsWith("fr-")
-    ? "Ceci est la version de lancement du site. La version finale inclura du multimedia et des outils plus approfondis."
-    : "This is the launch version of the website. The finished version will include multimedia and more in-depth tools.";
+    ? "Cette sélection rassemble les textes publiés lors du lancement du site."
+    : "This selection brings together writing from the launch of the site.";
 
-const archiveIntro = isSinglePost
-  ? locale.startsWith("pt-")
-    ? "O primeiro ensaio deste arquivo de lancamento. Leia-o aqui e assine para receber o que vem a seguir."
-    : locale.startsWith("fr-")
-      ? "Le premier essai de cette archive de lancement. Lisez-le ici, puis abonnez-vous pour la suite."
-      : "The first entry in the launch archive. Read it here, then subscribe for what follows."
-  : locale.startsWith("pt-")
-    ? "Leia os ensaios publicados durante o lancamento. Um arquivo mais contido enquanto a versao completa do site ganha forma."
-    : locale.startsWith("fr-")
-      ? "Lisez les essais publies pendant le lancement. Une archive plus sobre pendant que la version complete du site prend forme."
-      : "Read the essays published during launch. A quieter archive while the full site is still taking shape.";
+const archiveIntro = description;
 
 const subscribeHeading = locale.startsWith("pt-")
   ? "Escrita que vale a espera"
   : locale.startsWith("fr-")
-    ? "Une ecriture qui merite l'attente"
+    ? "Des textes qui méritent qu’on les attende"
     : "Writing worth waiting for";
 
 const subscribeText = locale.startsWith("pt-")
-  ? "Um ensaio que vale o seu tempo, assim que o proximo estiver pronto."
+  ? "Um ensaio que vale o seu tempo, assim que o próximo estiver pronto."
   : locale.startsWith("fr-")
-    ? "Un essai qui vaut votre temps, des que le prochain est pret."
+    ? "Recevez le prochain essai dès sa parution."
     : "One essay worth your time, right when the next one is ready.";
 
 const subscribePlaceholder = locale === "pt-br"
@@ -127,7 +125,7 @@ const subscribePlaceholder = locale === "pt-br"
       : "Work email";
 
 const subscribeCta = locale.startsWith("pt-")
-  ? "Receber o proximo insight"
+  ? "Receber o próximo insight"
   : locale.startsWith("fr-")
     ? "Recevoir le prochain insight"
     : "Get the next essay";
@@ -135,12 +133,12 @@ const subscribeCta = locale.startsWith("pt-")
 const postUrl = (post: PostCardDTO) => `/${locale}/launch/archive/${post.slug}`;
 const categorySlug = (post: PostCardDTO) => post.category?.slug || "uncategorized";
 const categoryLabel = (post: PostCardDTO) => post.category?.title || (locale.startsWith("pt-") ? "Editorial" : "Editorial");
-const hasCoverImage = (post: PostCardDTO) => Boolean(post.coverImage);
+const hasCoverImage = (post: PostCardDTO) => Boolean(post.coverImage || edition?.insight.slug === post.slug);
 const featureImage = feature && hasCoverImage(feature) ? responsiveImageForPost(feature, 1280, 764, [360, 540, 720, 960, 1280]) : null;
 ---
 
 <FlowLayout
-  title={`${settings.siteTitle} — Launch Archive`}
+  title={`${settings.siteTitle} — ${archiveTitle}`}
   description={description}
   lang={mapHtmlLang(locale)}
   locale={locale}
@@ -165,11 +163,11 @@ const featureImage = feature && hasCoverImage(feature) ? responsiveImageForPost(
         <h1>The <em>Archive</em></h1>
         <p>{archiveIntro}</p>
       </div>
-      <a href={launchPath}>Back to launch home</a>
+      <a href={launchPath}>{back}</a>
     </header>
 
     {showFilters ? (
-      <nav class="launch-archive__tabs" aria-label="Archive categories">
+      <nav class="launch-archive__tabs" aria-label={sections}>
         {tabs.map((tab, index) => (
           <button
             class:list={{ "is-active": index === 0 }}
@@ -257,10 +255,10 @@ const featureImage = feature && hasCoverImage(feature) ? responsiveImageForPost(
                 </a>
                 <div class="launch-archive__card-body">
                   <p>{categoryLabel(post)}</p>
-                  <h3>
+                  <h3><a href={postUrl(post)}>
                     {post.title}
                     {post.titleEmphasis ? <><br />{post.titleEmphasis}</> : null}
-                  </h3>
+                  </a></h3>
                   <p>{post.excerpt}</p>
                   <div>
                     <span>{formatPostDate(post.publishedAt)}</span>

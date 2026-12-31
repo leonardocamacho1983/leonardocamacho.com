@@ -1,0 +1,179 @@
+---
+import { ArrowDownIcon, ArrowRightIcon, ArrowTopRightIcon, CloseIcon } from "@sanity/icons";
+import PracticeHeader from "./PracticeHeader.astro";
+import portrait from "@/assets/leonardo-portrait.webp";
+import SignupScripts from "@/components/newsletter/SignupScripts.astro";
+import { researchFor } from "@/data/research/01/localized";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatMonthYear } from "@/lib/format";
+import { getNewsletterCopy } from "@/lib/i18n/newsletter";
+import { localizedPath, type LocaleKey } from "@/lib/locales";
+import { localeLinksForPath } from "@/lib/page-helpers";
+import { getPosts, getSiteSettings } from "@/lib/sanity/api";
+import { absoluteUrl } from "@/lib/seo";
+import { practiceCopy } from "./practice-copy";
+import "./practice.css";
+
+interface Props {
+  locale: LocaleKey;
+  isPreview: boolean;
+  pathname: string;
+}
+
+const { locale, isPreview, pathname } = Astro.props;
+const [settings, catalog] = await Promise.all([
+  getSiteSettings(locale, isPreview), getPosts(locale, isPreview),
+]);
+const groupedNotes = new Set(catalog.flatMap(post => post.noteSlugs ?? []));
+const posts = catalog.filter(post => (post.publishedAt || isPreview) && !groupedNotes.has(post.slug)).slice(0, 3);
+const copy = practiceCopy[locale];
+const { issue } = researchFor(locale);
+const research = localizedPath(locale, "research");
+const specialty = {
+  "en-us": "Strategy, AI Engineering, and Education", "en-gb": "Strategy, AI Engineering and Education",
+  "pt-br": "Estratégia, engenharia de IA e educação", "pt-pt": "Estratégia, engenharia de IA e formação",
+  "fr-fr": "Stratégie, ingénierie de l’IA et formation",
+}[locale];
+const newsletter = getNewsletterCopy(locale);
+const canonicalPath = localizedPath(locale, "home");
+const localeLinks = localeLinksForPath(pathname, locale);
+const privacy = localizedPath(locale, "privacy");
+const writing = localizedPath(locale, "writing");
+const linkedin = "https://www.linkedin.com/in/leocamacho/";
+const ethogram = "https://github.com/leonardocamacho1983/ethogram";
+const structuredData = [{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: copy.writing,
+  itemListElement: posts.map((post, i) => ({
+    "@type": "ListItem", position: i + 1,
+    url: absoluteUrl(localizedPath(locale, "post", post.slug), Astro.url, Astro.request.headers),
+    name: [post.title, post.titleEmphasis].filter(Boolean).join(" "),
+  })),
+}];
+---
+<BaseLayout
+  locale={locale}
+  settings={settings}
+  localeLinks={localeLinks}
+  title={`Leonardo Camacho | ${specialty}`}
+  description={copy.intro}
+  canonicalPath={canonicalPath}
+  isPreview={isPreview}
+  structuredData={posts.length ? structuredData : []}
+  hideSiteChrome
+  localFonts
+  defaultTheme="light"
+>
+  <div class="practice home-page" id="inicio">
+    <div class="frame">
+      <PracticeHeader {locale} {localeLinks} />
+      <section class="opening" aria-labelledby="question">
+        <img class="portrait" src={portrait.src} width={portrait.width} height={portrait.height} alt="Leonardo Camacho" fetchpriority="high" />
+        <div class="introduction">
+          <h1 id="question">{copy.question[0]}<br />{copy.question[1]}<br /><em>{copy.question[2]}</em></h1>
+          <p>{copy.intro}</p>
+          <div class="actions">
+            <a class="primary" href={linkedin} target="_blank" rel="noreferrer" aria-label={copy.contact + " · LinkedIn"}>
+              {copy.contact}<ArrowRightIcon aria-hidden="true" />
+            </a>
+            <a class="text-link" href="#atuacao">{copy.discover}<ArrowDownIcon aria-hidden="true" /></a>
+          </div>
+        </div>
+      </section>
+      <section class="services" id="atuacao" aria-labelledby="services-heading">
+        <h2 id="services-heading">{copy.help}</h2>
+        <div class="columns">
+          {copy.services.map((service, i) => (
+            <article>
+              <h3><button class="offer" aria-haspopup="dialog" aria-controls={"service-" + i}>
+                {service.title}<ArrowTopRightIcon aria-hidden="true" />
+              </button></h3>
+              <p>{service.summary}</p>
+              <dialog id={"service-" + i} aria-labelledby={"service-title-" + i}>
+                <form method="dialog"><button class="close" aria-label={copy.close}><CloseIcon aria-hidden="true" /></button></form>
+                <h3 id={"service-title-" + i}>{service.title}</h3>
+                <p>{service.detail}</p>
+                <p>{copy.invitation}</p>
+                <a class="primary" href={linkedin} target="_blank" rel="noreferrer">{copy.message}<ArrowTopRightIcon aria-hidden="true" /></a>
+              </dialog>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section class="projects" id="projetos" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">{copy.projects}</h2>
+        <div class="spread">
+          <article>
+            <span class="label">{copy.software}</span>
+            <h3><a href={ethogram}>Ethogram</a></h3>
+            <p>{copy.ethogram}</p>
+            <a class="text-link" href={ethogram}>{copy.code}<ArrowTopRightIcon aria-hidden="true" /></a>
+          </article>
+          <article class="research">
+            <img src={issue.cover} width="1254" height="1254" loading="lazy" alt={issue.alt} />
+            <div>
+              <span class="label">{copy.research}</span>
+              <h3><a href={research}>{issue.title}</a></h3>
+              <a class="text-link" href={research}>{copy.read}<ArrowRightIcon aria-hidden="true" /></a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="archive" aria-labelledby="archive-title">
+        <div>
+          <h2 id="archive-title" lang="en">The Archive</h2>
+          <a class="text-link" href={writing}>{copy.archive}<ArrowRightIcon aria-hidden="true" /></a>
+        </div>
+        {posts.length > 0 && <ul>
+          {posts.map(post => (
+            <li><a href={localizedPath(locale, "post", post.slug)}>
+              <span>{post.title}{post.titleEmphasis && <em> {post.titleEmphasis}</em>}</span>
+              {post.publishedAt && <time datetime={post.publishedAt}>{formatMonthYear(post.publishedAt, locale)}</time>}
+              <ArrowTopRightIcon aria-hidden="true" />
+            </a></li>
+          ))}
+        </ul>}
+      </section>
+      <section id="newsletter" aria-labelledby="letter-title">
+        <div>
+          <h2 id="letter-title" lang="en">The Compounding <em>Letter</em></h2>
+          <p>{copy.letter}</p>
+        </div>
+        <form id="signupForm" method="POST" action="/api/newsletter/subscribe" data-error-message={newsletter.subscribeErrorLabel}>
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="source" value="home" />
+          <input type="hidden" name="path" value={pathname} />
+          <div class="entry">
+            <input name="email" type="email" autocomplete="email" placeholder={newsletter.emailPlaceholder} aria-label={newsletter.emailPlaceholder} required />
+            <button class="primary" type="submit">{newsletter.subscribeButton}</button>
+          </div>
+          <p role="alert"></p>
+          <small>{newsletter.consentTextBeforeLink} <a href={privacy}>{newsletter.consentLinkLabel}</a>{newsletter.consentTextAfterLink}</small>
+        </form>
+      </section>
+      <footer>
+        <a href="#inicio">© {new Date().getFullYear()} Leonardo Camacho</a>
+        <a href={linkedin}>LinkedIn</a>
+        <a href={privacy}>{newsletter.consentLinkLabel}</a>
+        <button type="button" data-theme-toggle role="switch" aria-checked="false">{copy.theme}</button>
+      </footer>
+    </div>
+  </div>
+  <SignupScripts />
+</BaseLayout>
+
+<script>
+  const home = document.querySelector(".practice");
+  home?.querySelectorAll<HTMLButtonElement>(".offer").forEach((button) => {
+    const dialog = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    button.addEventListener("click", () => dialog.showModal());
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+  });
+</script>

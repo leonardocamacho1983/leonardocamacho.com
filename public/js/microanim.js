@@ -91,11 +91,22 @@
   const mobileNav = document.querySelector("#mobile-nav");
 
   if (mobileButton instanceof HTMLElement && mobileNav instanceof HTMLElement) {
-    mobileButton.addEventListener("click", () => {
-      const isOpen = mobileNav.classList.toggle("is-open");
+    const setMobileMenu = (isOpen) => {
+      mobileNav.classList.toggle("is-open", isOpen);
       mobileButton.classList.toggle("is-open", isOpen);
       mobileButton.setAttribute("aria-expanded", String(isOpen));
+    };
+    mobileButton.addEventListener("click", () => setMobileMenu(!mobileNav.classList.contains("is-open")));
+    document.addEventListener("click", (event) => {
+      if (!mobileButton.contains(event.target)) setMobileMenu(false);
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mobileNav.classList.contains("is-open")) {
+        setMobileMenu(false);
+        mobileButton.focus();
+      }
     });
+    window.matchMedia("(max-width: 830px)").addEventListener("change", () => setMobileMenu(false));
   }
 
   const languageSwitch = document.querySelector("[data-language-switch]");
@@ -118,6 +129,23 @@
       languageTrigger.setAttribute("aria-expanded", String(isOpen));
     });
 
+    languageSwitch.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const options = [...languageMenu.querySelectorAll("a")];
+      if (!options.length) return;
+      event.preventDefault();
+      if (!languageMenu.classList.contains("is-open")) languageTrigger.click();
+      const current = options.indexOf(document.activeElement);
+      const last = options.length - 1;
+      const next = event.key === "Home" ? 0 : event.key === "End" ? last
+        : event.key === "ArrowUp" ? (current <= 0 ? last : current - 1)
+        : (current + 1) % options.length;
+      options[next].focus();
+    });
+    languageSwitch.addEventListener("focusout", (event) => {
+      if (!languageSwitch.contains(event.relatedTarget)) closeLanguageMenu();
+    });
+
     document.addEventListener("click", (event) => {
       if (!(event.target instanceof Node) || !languageSwitch.contains(event.target)) {
         closeLanguageMenu();
@@ -125,8 +153,9 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && languageMenu.classList.contains("is-open")) {
         closeLanguageMenu();
+        languageTrigger.focus();
       }
     });
   }

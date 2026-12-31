@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { LOCALES } from "../lib/locales";
-import { getPosts } from "../lib/sanity/api";
+import { LOCALES, localizedPath } from "../lib/locales";
+import { getPublicCatalog } from "../lib/sanity/api";
 import { absoluteUrl } from "../lib/seo";
 
 interface SitemapEntry {
@@ -31,6 +31,7 @@ export const GET: APIRoute = async ({ request, url }) => {
     `/${key}/about`,
     `/${key}/writing`,
     `/${key}/privacy`,
+    localizedPath(key, "research"),
   ]);
 
   for (const path of [...localePaths, ...WELCOME_PATHS]) {
@@ -38,24 +39,11 @@ export const GET: APIRoute = async ({ request, url }) => {
     entries.set(loc, { loc });
   }
 
-  const postsByLocale = await Promise.all(
-    LOCALES.map(async ({ key }) => {
-      const posts = await getPosts(key, false);
-      return posts.map((post) => {
-        const loc = absoluteUrl(`/${key}/writing/${post.slug}`, url, request.headers);
-        return {
-          loc,
-          lastmod: validIsoDate(post.publishedAt),
-        };
-      });
-    }),
-  );
-
-  for (const post of postsByLocale.flat()) {
-    const existing = entries.get(post.loc);
-    if (!existing || (post.lastmod && (!existing.lastmod || post.lastmod > existing.lastmod))) {
-      entries.set(post.loc, post);
-    }
+  const catalog = await getPublicCatalog();
+  if (!catalog) return new Response(null, { status: 503, headers: { "Retry-After": "300" } });
+  for (const post of catalog) {
+    const loc = absoluteUrl(localizedPath(post.locale, "post", post.slug), url, request.headers);
+    entries.set(loc, { loc, lastmod: validIsoDate(post.updatedAt || post.publishedAt) });
   }
 
   const xml = [

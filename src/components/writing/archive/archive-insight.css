@@ -1,0 +1,162 @@
+#lc-insight {
+  container: insight / inline-size;
+  color-scheme: light;
+  font: 400 16px/1.5 var(--sans);
+  font-synthesis: style;
+  color: var(--ink);
+  margin-bottom: var(--space-32);
+}
+html[data-theme="dark"] #lc-insight { color-scheme: dark; }
+
+#lc-insight a:focus-visible { outline: 2px solid var(--press); outline-offset: 3px; }
+#lc-insight .spread { display: grid; grid-template-columns: 43fr 57fr; background: var(--paper); }
+#lc-insight .cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  isolation: isolate;
+  padding: 3.65cqw 3.1cqw;
+  color: #fffaf1;
+  min-width: 0;
+}
+#lc-insight .cover picture, #lc-insight .cover::after { position: absolute; inset: 0; z-index: -1; }
+#lc-insight .cover img { width: 100%; height: 100%; object-fit: cover; }
+#lc-insight .cover::after {
+  content: "";
+  background: linear-gradient(transparent 31%, rgb(25 12 9 / .54) 61%, rgb(24 10 7 / .9));
+}
+#lc-insight .rubric {
+  font: 600 clamp(11px,1.33cqw,13px)/1.4 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+#lc-insight .cover .rubric { display: flex; align-items: center; gap: .9em; }
+#lc-insight .cover .rubric::before { content: ""; width: 2.6em; height: 1px; background: currentColor; }
+#lc-insight .cover h1 {
+  font: 500 4.92cqw/1.06 var(--serif);
+  letter-spacing: -.052em;
+  margin: 1.65cqw 0 2.35cqw;
+  text-wrap: balance;
+}
+#lc-insight .cover em { display: block; }
+#lc-insight .byline { font-size: clamp(14px,1.65cqw,16px); }
+#lc-insight .contents {
+  padding: 3.3cqw 3.55cqw 2.4cqw;
+  background: linear-gradient(to right, rgb(40 26 15 / .05), transparent 2.3cqw);
+}
+#lc-insight .thesis {
+  font: italic 500 clamp(21px,2.77cqw,29px)/1.21 var(--serif);
+  color: var(--press);
+  letter-spacing: -.03em;
+  text-wrap: pretty;
+}
+#lc-insight .contents h2 { color: var(--press); margin: 3cqw 0 1cqw; }
+#lc-insight ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+#lc-insight li + li { border-top: 1px solid var(--rule); }
+#lc-insight li a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.34em 1fr 1.05em;
+  gap: .56em;
+  min-height: 44px;
+  padding: .69em 0;
+  font: 500 clamp(16px,2cqw,21px)/1.23 var(--serif);
+  letter-spacing: -.023em;
+  text-wrap: pretty;
+  scroll-margin-top: 18vh;
+}
+#lc-insight .number { align-self: start; font: italic 500 .88em/1.44 var(--serif); }
+#lc-insight li :is(.number,svg), #lc-insight li a:is(:hover,:focus-visible,:target) { color: var(--press); }
+#lc-insight li svg { width: 100%; height: auto; }
+@media (max-width: 689px) {
+  #lc-insight .cover { padding: 6cqw; min-height: 68cqw; }
+  #lc-insight .cover::after { background: linear-gradient(120deg, rgb(20 9 4 / .42), transparent 95%), linear-gradient(transparent, rgb(20 8 4 / .78)); }
+  #lc-insight .cover h1 { max-width: 72cqw; font-size: 9.5cqw; margin: 2.4cqw 0 3cqw; }
+  #lc-insight .spread { display: block; background: transparent; }
+  #lc-insight .contents { background: none; padding: 6cqw 0 0; }
+  #lc-insight .thesis { font-size: clamp(22px,5.7cqw,27px); }
+  #lc-insight .contents h2 { margin: 6cqw 0 2cqw; }
+  #lc-insight li a { font-size: clamp(17px,4.8cqw,21px); padding: .85em 0; }
+}
+#lc-insight.full-bleed {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  --press: light-dark(#862038, #ffb1a3);
+}
+#lc-insight.full-bleed .cover {
+  align-items: flex-start;
+  padding: clamp(18px, min(3.3cqw, 4svh), 68px) clamp(22px, 3.15cqw, 86px) clamp(28px, 4cqw, 78px);
+}
+#lc-insight.full-bleed .cover img { object-position: 51% 24%; }
+#lc-insight.full-bleed .cover::after {
+  background: linear-gradient(180deg, rgb(26 15 9 / .72), transparent 26%, transparent 35%,
+    rgb(25 12 9 / .58) 58%, rgb(24 10 7 / .91));
+}
+#lc-insight.full-bleed .cover h1 {
+  font-size: clamp(34px, min(4.98cqw, 8.6svh), 100px);
+  line-height: 1.05;
+  margin: min(1.55cqw, 2.3svh) 0 min(2.2cqw, 3svh);
+}
+#lc-insight.full-bleed .cover h1 em { letter-spacing: -.06em; }
+#lc-insight.full-bleed .byline { font-size: clamp(14px, 1.45cqw, 20px); }
+#lc-insight.full-bleed .contents {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(18px, min(3.7cqw, 4.3svh), 70px) max(3.75cqw, (57cqw - 54rem) / 2)
+    clamp(12px, min(2.6cqw, 3svh), 56px);
+}
+#lc-insight.full-bleed .thesis {
+  font-size: clamp(21px, min(2.8cqw, 4.05svh), 43px);
+}
+#lc-insight.full-bleed .contents h2 {
+  margin: clamp(16px, min(3cqw, 3.4svh), 54px) 0 clamp(7px, 1.25svh, 16px);
+}
+#lc-insight.full-bleed ol {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  max-height: 48rem;
+}
+#lc-insight.full-bleed li { display: flex; flex: 1 0 auto; }
+#lc-insight.full-bleed li a {
+  width: 100%;
+  padding-block: .36em;
+  font-size: clamp(16px, min(2cqw, 2.55svh), 28px);
+  line-height: 1.22;
+  scroll-margin-top: max(0px, 100svh - 7em);
+}
+#lc-insight.full-bleed .number { align-self: center; }
+#lc-insight.full-bleed + [data-archive-consent] .lc-consent-banner {
+  border-top: 1px solid var(--color-line);
+  background: var(--color-bg);
+  padding: 8px max(18px, (100% - var(--cover-width)) / 2);
+}
+@media (min-width: 690px) and (max-height: 670px) {
+  #lc-insight.full-bleed .contents { padding-block: 16px 7px; }
+  #lc-insight.full-bleed .contents h2 { margin: 10px 0 5px; }
+  #lc-insight.full-bleed li a { padding-block: .24em; }
+}
+@media (max-width: 689px) {
+  #lc-insight.full-bleed .cover { min-height: 76cqw; padding: 3cqw 6cqw 6cqw; }
+  #lc-insight.full-bleed .cover h1 { font-size: 8.75cqw; margin: 2.3cqw 0 3cqw; }
+  #lc-insight.full-bleed .contents { padding: 6cqw 6cqw 3cqw; }
+  #lc-insight.full-bleed .thesis { font-size: clamp(21px, 5.25cqw, 26px); }
+  #lc-insight.full-bleed .contents h2 { margin: 5.8cqw 0 2cqw; }
+  #lc-insight.full-bleed li a { font-size: clamp(17px, 4.5cqw, 22px); padding-block: .8em; scroll-margin-top: 18svh; }
+}
+
+#lc-ensaio-capa[data-template="collection"] .folio { max-width: 1440px; }
+#lc-ensaio-capa #lc-insight {
+  margin: var(--archive-front-inset) auto;
+  overflow-wrap: anywhere;
+}
+#lc-ensaio-capa #lc-insight .cover { min-height: 55cqw; }
+#lc-ensaio-capa #lc-insight .cover h1 { color: inherit; }
+#lc-ensaio-capa #lc-insight .contents li a { text-decoration: none; color: var(--ink); }
+#lc-ensaio-capa #lc-insight .contents li a:is(:hover,:target,:focus-visible) { color: var(--press); }
+#lc-insight.text-only .cover { background: var(--plate); color: var(--type); justify-content: center; }
+#lc-insight.text-only .cover::after { display: none; }

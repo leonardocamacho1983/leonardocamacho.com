@@ -1,0 +1,59 @@
+---
+import type { Props as PortableProps } from "astro-portabletext/types";
+import type { ChannelMixBlock } from "@/data/writing/archive/channel-mix";
+
+interface Props extends PortableProps<ChannelMixBlock> {}
+
+const { node } = Astro.props;
+const percent = new Intl.NumberFormat(Astro.params.locale || node.locale, { style: "percent", maximumFractionDigits: 1 });
+const rows = [
+  { name: node.referrals, wins: [node.referralWins1, node.referralWins2], bids: [node.referralBids1, node.referralBids2] },
+  { name: node.outbound, wins: [node.outboundWins1, node.outboundWins2], bids: [node.outboundBids1, node.outboundBids2] },
+];
+// A partly filled Studio preview should never show invented totals or NaN.
+const complete = rows.every(({ wins, bids }) =>
+  bids.every((n, i) => Number.isInteger(n) && n > 0 && Number.isInteger(wins[i]) && wins[i] >= 0 && wins[i] <= n)
+);
+rows.push({
+  name: node.total,
+  wins: [0, 1].map(i => rows[0].wins[i] + rows[1].wins[i]),
+  bids: [0, 1].map(i => rows[0].bids[i] + rows[1].bids[i]),
+});
+---
+{complete && <table class="channel-mix">
+  <caption>{node.caption}</caption>
+  <thead>
+    <tr><th scope="col">{node.channel}</th><th scope="col">{node.yearOne}</th><th scope="col">{node.yearTwo}</th></tr>
+  </thead>
+  <tbody>
+    {rows.map(({ name, wins, bids }) => (
+      <tr>
+        <th scope="row">{name}</th>
+        {wins.map((won, i) => (
+          <td>{won} {node.outOf} {bids[i]} <span>({percent.format(won / bids[i])})</span></td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>}
+
+<style>
+  .channel-mix {
+    width: 100%;
+    max-width: var(--archive-reading);
+    margin: 2em auto;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--reading);
+    font: 400 clamp(14px, 2.5cqw, 17px)/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  caption { text-align: left; margin-bottom: .8em; }
+  th, td { text-align: right; padding: .6em .15em; border-bottom: 1px solid var(--rule); }
+  th:first-child { width: 38%; text-align: left; hyphens: auto; overflow-wrap: anywhere; }
+  th, tbody tr:last-child { font-weight: 600; color: var(--fig-ink); }
+  span { white-space: nowrap; }
+  @container (max-width: 600px) {
+    span { display: block; }
+  }
+</style>

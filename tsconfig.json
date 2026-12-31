@@ -8,6 +8,8 @@
   },
   "exclude": [
     "dist",
+    "exports",
+    "reviewers",
     "studio-standalone",
     ".vercel",
     "node_modules",

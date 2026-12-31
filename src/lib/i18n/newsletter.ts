@@ -238,7 +238,7 @@ const COPY_BY_LOCALE: Record<LocaleKey, NewsletterCopy> = {
   },
   "fr-fr": {
     consentTextBeforeLink: "J'accepte de recevoir la newsletter et la",
-    consentLinkLabel: "politique de confidentialite",
+    consentLinkLabel: "politique de confidentialité",
     consentTextAfterLink: ".",
     writingTitleLead: "Des analyses qui valent",
     writingTitleEmphasis: "l'attente",

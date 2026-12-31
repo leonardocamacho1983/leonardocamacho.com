@@ -68,111 +68,117 @@ const posthogSurveys = flagValue(enableSurveys, import.meta.env.PUBLIC_POSTHOG_E
 
 <style is:global>
   .lc-consent-banner {
-    position: fixed;
-    z-index: 120;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(940px, calc(100% - 20px));
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    border: 1px solid rgba(205, 191, 177, 0.95);
-    border-top: 2px solid rgba(181, 69, 58, 0.7);
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(249, 245, 239, 0.98), rgba(242, 236, 227, 0.97));
-    box-shadow: 0 16px 36px rgba(42, 34, 32, 0.2);
-    padding: 14px 16px;
+    --consent-ink: var(--color-text, var(--flow-near-black));
+    --consent-line: var(--color-line, var(--flow-border));
+    color: var(--color-subtext, var(--flow-muted));
+    font: 400 var(--text-13, 13px)/1.5 var(--font-body, var(--flow-font-ui));
+    text-align: left;
+  }
+
+  /* Reserve the banner's height at the end of the page so the footer stays reachable. */
+  body.flow-page:has(> .lc-consent-banner) {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+
+  body > .lc-consent-banner {
+    position: sticky;
+    z-index: 120;
+    bottom: 0;
+    padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    border-top: 1px solid var(--consent-line);
+    background: var(--color-bg, var(--flow-cream));
+  }
+
+  body:has(> [data-launch-home][data-variant="v3"]) > .lc-consent-banner {
+    --consent-ink: var(--flow-card);
+    --consent-line: color-mix(in srgb, var(--flow-stone) 40%, transparent);
+    background: var(--flow-near-black);
+    color: var(--flow-border);
+  }
+
+  .lc-consent-banner__inner {
+    max-width: var(--container-max, 960px);
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    backdrop-filter: blur(6px);
+    justify-content: space-between;
+    column-gap: 24px;
   }
 
-  .lc-consent-banner__text {
-    min-width: 0;
+  body > .lc-consent-banner .lc-consent-banner__inner {
+    padding-inline: var(--container-pad-mobile, 20px);
   }
 
-  .lc-consent-banner__title {
-    margin: 0 0 4px;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 18px;
-    line-height: 1.1;
-    color: #1a1715;
+  @media (min-width: 768px) {
+    body > .lc-consent-banner .lc-consent-banner__inner {
+      padding-inline: var(--container-pad-desktop, 32px);
+    }
   }
 
   .lc-consent-banner__copy {
-    margin: 0;
-    font-family: "DM Sans", Arial, sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #5a4f47;
+    flex: 1 1 360px;
+    text-wrap: pretty;
   }
 
   .lc-consent-banner__link {
-    color: #2a2220;
-    font-weight: 500;
-    text-underline-offset: 2px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    display: inline-block;
   }
 
   .lc-consent-banner__actions {
     display: flex;
-    justify-content: flex-start;
-    gap: 8px;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    color: var(--consent-ink);
   }
 
   .lc-consent-banner__btn {
-    font-family: "DM Sans", Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border-radius: 8px;
-    padding: 10px 14px;
-    border: 1px solid #bfb09f;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
     background: transparent;
-    color: #2a2220;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.18s ease, border-color 0.18s ease;
   }
 
-  .lc-consent-banner__btn:hover {
-    background: rgba(217, 205, 191, 0.28);
+  .lc-consent-banner__btn + .lc-consent-banner__btn {
+    position: relative;
+    padding-left: 14px;
   }
 
-  .lc-consent-banner__btn--primary {
-    background: #b5453a;
-    color: #fff;
-    border-color: #b5453a;
+  .lc-consent-banner__btn + .lc-consent-banner__btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - 0.5em);
+    height: 1em;
+    border-left: 1px solid var(--consent-line);
   }
 
-  .lc-consent-banner__btn--primary:hover {
-    background: #a43e34;
-    border-color: #a43e34;
+  .lc-consent-banner__btn:hover,
+  .lc-consent-banner__btn:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  @media (max-width: 760px) {
-    .lc-consent-banner {
-      width: min(940px, calc(100% - 14px));
-      padding: 12px 13px;
-      grid-template-columns: 1fr;
-    }
+  .lc-consent-banner :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 
-    .lc-consent-banner__actions {
-      width: 100%;
-      justify-content: flex-start;
-    }
-
-    .lc-consent-banner__btn {
-      flex: 1 1 calc(50% - 6px);
-      min-width: 0;
-    }
-
-    .lc-consent-banner__title {
-      font-size: 16px;
-    }
-
-    .lc-consent-banner__copy {
-      font-size: 12px;
+  @media (max-width: 600px) {
+    body > .lc-consent-banner {
+      padding-block: 12px calc(2px + env(safe-area-inset-bottom));
     }
   }
 </style>

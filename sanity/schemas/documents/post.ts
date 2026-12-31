@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { validateTemplate } from "../../../src/lib/article-template";
 import { localeList } from "../../lib/locales";
 
 export const postType = defineType({
@@ -21,17 +22,49 @@ export const postType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "previewOnly",
+      title: "Keep this edition in editorial preview only",
+      description: "Hide this language from the website, archive, sitemap and language links while it is under review.",
+      type: "boolean",
+      initialValue: false,
+    }),
+    defineField({
       name: "templateVariant",
-      title: "Template variant",
+      title: "Abertura editorial",
+      description: "Automático considera a categoria, as notas, o recorte da imagem e o comprimento do título. A escolha manual tem prioridade.",
       type: "string",
       options: {
         list: [
-          { title: "Standard", value: "standard" },
-          { title: "Flagship", value: "flagship" },
+          { title: "Automático", value: "auto" },
+          { title: "Imersivo · imagem sob o menu", value: "flagship" },
+          { title: "Editorial · imagem lateral", value: "archive" },
+          { title: "Tipográfico · sem capa", value: "typographic" },
+          { title: "Coleção de notas · Insight", value: "collection" },
+          { title: "Padrão anterior · compatibilidade", value: "standard" },
         ],
       },
-      initialValue: "standard",
-      validation: (Rule) => Rule.required(),
+      initialValue: "auto",
+      validation: Rule => Rule.required().custom(async (value, { document, getClient }) => {
+        if (!document) return true;
+        const client = getClient({ apiVersion: "2025-02-01" });
+        return (await validateTemplate({ ...document, templateVariant: value }, (q, params) => client.fetch(q, params))) || true;
+      }),
+    }),
+    defineField({
+      name: "collectionNotes",
+      title: "Notas do Insight em ordem de leitura",
+      type: "array",
+      hidden: ({ document, value }) => !value && !["auto", "collection"].includes(String(document?.templateVariant)),
+      of: [{
+        type: "reference", to: [{ type: "post" }],
+        options: {
+          filter: ({ document }) => ({
+            filter: "locale == $locale && category->translationKey == 'note'",
+            params: { locale: document.locale || "" },
+          }),
+        },
+      }],
+      validation: Rule => Rule.unique(),
     }),
     defineField({
       name: "title",
@@ -61,7 +94,8 @@ export const postType = defineType({
     }),
     defineField({
       name: "coverImage",
-      title: "Cover image",
+      title: "Imagem de capa",
+      description: "Use o ponto focal para preservar o assunto principal em telas pequenas e grandes.",
       type: "image",
       options: { hotspot: true },
       fields: [
@@ -110,7 +144,12 @@ export const postType = defineType({
       name: "body",
       title: "Body",
       type: "blockContent",
-      validation: (Rule) => Rule.required(),
+      validation: Rule => Rule.custom((value, { document }) => {
+        if (Array.isArray(value) && value.length) return true;
+        if (["auto", "collection"].includes(String(document?.templateVariant)) &&
+            Array.isArray(document?.collectionNotes) && document.collectionNotes.length) return true;
+        return "Adicione o texto da publicação.";
+      }),
     }),
     defineField({
       name: "flagshipHeroMode",

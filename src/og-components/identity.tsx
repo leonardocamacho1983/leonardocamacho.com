@@ -1,19 +1,21 @@
+import type { LocaleKey } from "@/lib/locales";
 import React from "react";
 import { CurveField, TopBar } from "@/og-components/primitives";
 import {
   BRAND,
-  IDENTITY_PAGE_CONTENT,
+  identityContent,
   type IdentityPageKey,
   OG_MAIN_HEIGHT,
 } from "@/og-components/theme";
 
 interface IdentityOgProps {
   page: IdentityPageKey;
+  locale?: LocaleKey;
   descriptor?: string;
 }
 
-export const IdentityOg = ({ page, descriptor }: IdentityOgProps) => {
-  const content = IDENTITY_PAGE_CONTENT[page];
+export const IdentityOg = ({ page, locale = "en-us", descriptor }: IdentityOgProps) => {
+  const content = identityContent(page, locale);
   const resolvedSubhead = descriptor || content.subhead;
 
   return (

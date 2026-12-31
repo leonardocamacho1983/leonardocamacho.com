@@ -1,5 +1,9 @@
 ---
 import type { Props as PortableProps } from "astro-portabletext/types";
+import { diagrams, getLocalizedDiagramSvg, type DiagramKey } from "@/diagrams";
+import { getLocaleOrDefault } from "@/lib/page-helpers";
+import { mapHtmlLang } from "@/lib/format";
+import { diagramCopy } from "./labels";
 import "./durable-diagrams.css";
 
 interface Props extends PortableProps<{
@@ -13,6 +17,18 @@ const { node } = Astro.props;
 const { diagramKey: key, label, caption } = node;
 const captionId = "lc-caption-" + key;
 const revenue = key === "durable-revenue";
+const locale = getLocaleOrDefault(Astro.params.locale);
+const copy = diagramCopy[locale];
+// Pass only the active language and this figure’s interactive labels to the browser.
+const labels = {
+  "durable-evidence": copy.evidence,
+  "durable-units": copy.units,
+  "durable-networks": copy.networks,
+  "durable-revenue": copy.revenue,
+}[key];
+const registeredSvg = Object.hasOwn(diagrams, key)
+  ? getLocalizedDiagramSvg(key as DiagramKey, locale)
+  : null;
 const revenues = [
   [100, 0, 0],
   [90, 20, 0],
@@ -22,16 +38,17 @@ const revenues = [
 ];
 ---
 
-<figure class="durable-figure" data-diagram={key} aria-labelledby={captionId}>
-  <div class="frame">
+<figure class="durable-figure" data-diagram={key} data-labels={labels && JSON.stringify(labels)} aria-labelledby={captionId}>
+  <div class:list={["frame", { "fixed-palette": registeredSvg }]}>
+    {registeredSvg && <Fragment set:html={registeredSvg} />}
     {key === "durable-investment" && (
-      <svg xmlns="http://www.w3.org/2000/svg" class="lc-essay-invest" width="100%" viewBox="0 0 680 290" preserveAspectRatio="xMidYMin meet" role="img" lang="pt-BR" aria-label="O orçamento favorece o retorno comprovado. O negócio atual recebe mais capital e acumula experiência. Os poucos testes da nova atividade mantêm seu retorno incerto.">
+      <svg xmlns="http://www.w3.org/2000/svg" class="lc-essay-invest" width="100%" viewBox="0 0 680 290" preserveAspectRatio="xMidYMin meet" role="img" lang={mapHtmlLang(locale)} aria-label={copy.investment.alt}>
         <g class="drawing">
           <g class="wide">
             <g class="label">
-              <text x="100" y="21">INVESTIMENTO</text>
-              <text x="340" y="21">APRENDIZADO</text>
-              <text x="580" y="21">EVIDÊNCIA</text>
+              <text x="100" y="21">{copy.investment.capital}</text>
+              <text x="340" y="21">{copy.investment.learning}</text>
+              <text x="580" y="21">{copy.investment.evidence}</text>
             </g>
             <path class="line" d="M199 72H241m-6-4 6 4-6 4M439 72H481m-6-4 6 4-6 4M199 247H241m-6-4 6 4-6 4M439 247H481m-6-4 6 4-6 4"/>
             <path class="line feedback" d="M580 104V215M580 159H522m6-4-6 4 6 4M160 159H100V108m-4 6 4-6 4 6M100 159V211m-4-6 4 6 4-6"/>
@@ -42,83 +59,85 @@ const revenues = [
           </g>
           <g class="current" transform="translate(100 72)">
             <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
-            <text y="-4" font-weight="600">Negócio atual</text>
-            <text class="minor" y="17">Mais capital</text>
+            <text y="-4" font-weight="600">{copy.investment.current}</text>
+            <text class="minor" y="17">{copy.investment.more}</text>
           </g>
           <g class="practice" transform="translate(340 72)">
             <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
-            <text y="5">Mais experiência</text>
+            <text y="5">{copy.investment.practice}</text>
           </g>
           <g class="known" transform="translate(580 72)">
             <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
-            <text y="5">Retorno conhecido</text>
+            <text y="5">{copy.investment.known}</text>
           </g>
           <g class="option" transform="translate(100 247)">
             <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
-            <text y="-4" font-weight="600">Nova atividade</text>
-            <text class="minor" y="17">Menos capital</text>
+            <text y="-4" font-weight="600">{copy.investment.option}</text>
+            <text class="minor" y="17">{copy.investment.less}</text>
           </g>
           <g class="trials" transform="translate(340 247)">
             <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
-            <text y="5">Poucos testes</text>
+            <text y="5">{copy.investment.trials}</text>
           </g>
           <g class="unknown" transform="translate(580 247)">
             <rect class="node" x="-92" y="-31" width="184" height="62" rx="3"/>
-            <text y="5">Retorno incerto</text>
+            <text y="5">{copy.investment.unknown}</text>
           </g>
           <g class="rule" transform="translate(340 159)">
             <rect x="-178" y="-32" width="356" height="64" rx="3"/>
-            <text y="-6" font-size="11.5" letter-spacing="1.5">PRÓXIMO ORÇAMENTO</text>
-            <text y="16" font-weight="600">O retorno comprovado tem prioridade</text>
+            <text y="-6" class="budget-label" letter-spacing="1.5">{copy.investment.budget}</text>
+            <text y="16" font-weight="600">{copy.investment.rule}</text>
           </g>
         </g>
       </svg>
     )}
     {key === "durable-evidence" && (
       <>
-        <p class="figure-fallback">Diante de uma venda de ciclo longo, a equipe pode concorrer e registrar uma vitória ou derrota. Se desistir antes de fazer uma proposta, o resultado de uma eventual disputa permanece desconhecido.</p>
+        <p class="figure-fallback">{copy.evidence.alt2}</p>
         <svg id="lc-flow" class="lineart" role="img"></svg>
       </>
     )}
     {key === "durable-units" && (
       <>
-        <p class="inside">Sete unidades criadas pela Johnson &amp; Johnson desenvolveram novas linhas de produtos.</p>
-        <p class="figure-fallback">Cinco foram reconfiguradas depois e duas permaneceram sem nova reconfiguração no período.</p>
+        <p class="inside">{copy.unitsIntro}</p>
+        <p class="figure-fallback">{copy.unitsResult}</p>
         <svg id="lc-units" class="lineart" role="img"></svg>
       </>
     )}
     {key === "durable-networks" && (
       <>
-        <p class="inside">A mesma mudança começa em A. Quais atividades precisam se ajustar de imediato?</p>
+        <p class="inside">{copy.networkIntro}</p>
         <div class="pair">
-          <section><h3>Grupos muito interdependentes</h3><svg id="lc-linked" class="lineart" role="img"></svg><p>9 atividades afetadas</p></section>
-          <section><h3>Grupos com autonomia parcial</h3><svg id="lc-partial" class="lineart" role="img"></svg><p>3 atividades afetadas</p></section>
+          <section><h3>{copy.linked}</h3><svg id="lc-linked" class="lineart" role="img"></svg><p>9 {copy.affected}</p></section>
+          <section><h3>{copy.partial}</h3><svg id="lc-partial" class="lineart" role="img"></svg><p>3 {copy.affected}</p></section>
         </div>
-        <div class="links-key"><span>Ajuste simultâneo</span><span>Ajuste que pode esperar</span></div>
+        <div class="links-key"><span>{copy.simultaneous}</span><span>{copy.delayed}</span></div>
       </>
     )}
     {revenue && (
       <>
         <div class="plot">
           <svg id="lc-revenue-5a" role="img"></svg>
-          <div class="years" role="group" aria-label="Consultar a receita por ano"></div>
+          <div class="years" role="group" aria-label={copy.revenue.select}></div>
         </div>
         <div class="breakdown" aria-live="polite" aria-atomic="true"></div>
-        <table class="revenue-data">
-          <caption>Receita anual em R$ milhões. Dados hipotéticos.</caption>
-          <thead><tr><th scope="col">Ano</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Total</th></tr></thead>
-          <tbody>
-            {revenues.map(([a,b,c], i) => (
-              <tr><th scope="row">{i + 1}</th><td>{a}</td><td>{b}</td><td>{c}</td><td>{a + b + c}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <div class="revenue-fallback">
+          <table class="revenue-data">
+            <caption>{copy.revenue.axis}. {copy.revenue.sim}.</caption>
+            <thead><tr><th scope="col">{copy.revenue.year}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Total</th></tr></thead>
+            <tbody>
+              {revenues.map(([a,b,c], i) => (
+                <tr><th scope="row">{i + 1}</th><td>{a}</td><td>{b}</td><td>{c}</td><td>{a + b + c}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </>
     )}
   </div>
   {revenue && (
     <div class="controls">
-      <label class="split"><input type="checkbox" checked aria-controls="lc-revenue-5a" />Mostrar composição</label>
+      <label class="split"><input type="checkbox" checked aria-controls="lc-revenue-5a" />{copy.split}</label>
       <span class="hidden" aria-live="polite" id="lc-ann-5"></span>
     </div>
   )}

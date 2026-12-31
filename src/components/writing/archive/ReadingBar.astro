@@ -1,0 +1,123 @@
+---
+import { mapHtmlLang } from "@/lib/format";
+import type { LocaleKey } from "@/lib/locales";
+import type { LocaleLinkDTO } from "@/lib/types";
+import Bookmark from "./Bookmark.astro";
+interface Props {
+  story?: { href: string; title: string };
+  locale: LocaleKey;
+  author: string;
+  archive: string;
+  home: string;
+  localeLinks: LocaleLinkDTO[];
+  progress: boolean;
+}
+const { locale, author, archive, home, localeLinks, progress, story } = Astro.props;
+const alternatives = localeLinks.filter(link => link.available && link.locale !== locale);
+const copy = locale.startsWith("pt")
+  ? { dark: "Modo escuro", languages: "Outros idiomas", share: "Compartilhar", copied: "Link copiado", link: "Copie o link" }
+  : locale === "fr-fr"
+    ? { dark: "Mode sombre", languages: "Autres langues", share: "Partager", copied: "Lien copié", link: "Copiez le lien" }
+    : { dark: "Dark mode", languages: "Other languages", share: "Share", copied: "Link copied", link: "Copy link" };
+---
+<header class="mast" data-reading-bar>
+  <a class="archive" href={archive} aria-label="The Archive">
+    <svg width="21" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+    <span lang="en">The <em>Archive</em></span>
+  </a>
+  <a class="brand" href={home}>
+    <img class="light-logo" alt={author} src="/wordmarks/arquivo.svg" width="875" height="87" />
+    <img class="dark-logo" alt={author} src="/wordmarks/arquivo-claro.svg" width="875" height="87" />
+  </a>
+  <div class="tools">
+    {alternatives.length > 0 && (
+      <details class="editions">
+        <summary aria-label={copy.languages}>{locale.toUpperCase()}</summary>
+        <nav aria-label={copy.languages}>
+          {alternatives.map(({ label, href, locale }) => (
+            <a lang={mapHtmlLang(locale)} hreflang={mapHtmlLang(locale)} href={href}>{label}</a>
+          ))}
+        </nav>
+      </details>
+    )}
+    {story && <Bookmark {locale} {...story} />}
+    <button type="button" data-theme-toggle class="theme" role="switch" aria-label={copy.dark} aria-checked="false">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        <path class="moon" d="M11 2.5A9.5 9.5 0 1 0 21.5 13 8.6 8.6 0 0 1 11 2.5Z"/>
+      </svg>
+    </button>
+    <button type="button" class="share" data-share data-copied={copy.copied} data-link={copy.link} aria-label={copy.share} title={copy.share}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V2m-5 5 5-5 5 5M4 12v9h16v-9"/></svg>
+    </button>
+    <span role="status"></span>
+  </div>
+  {progress && <div class="progress" aria-hidden="true"></div>}
+</header>
+<script>
+  import { bindBookmarks } from "./bookmarks";
+  const bar = document.querySelector<HTMLElement>("[data-reading-bar]");
+  if (bar) {
+    bindBookmarks(bar);
+    // Both return links respect the filters of the referring catalog.
+    const archive = bar.querySelector<HTMLAnchorElement>("a.archive");
+    if (archive && document.referrer) {
+      const previous = new URL(document.referrer);
+      if (previous.origin === location.origin && previous.pathname === archive.pathname) {
+        const query = new URLSearchParams();
+        for (const key of ["tipo", "q"]) {
+          const value = previous.searchParams.get(key);
+          if (value) query.set(key, value);
+        }
+        archive.search = query.toString();
+        const footer = document.querySelector<HTMLAnchorElement>("[data-archive-return]");
+        if (footer) footer.search = archive.search;
+      }
+    }
+    const progress = bar.querySelector<HTMLElement>(".progress");
+    const article = document.querySelector("#lc-ensaio-capa article");
+    function update() {
+      if (!bar) return;
+      bar.classList.toggle("scrolled", window.scrollY > 12);
+      if (progress && article) {
+        const end = article.getBoundingClientRect().bottom + window.scrollY - innerHeight;
+        progress.style.transform = "scaleX(" + Math.min(1, scrollY / Math.max(1, end)) + ")";
+      }
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("load", update);
+    const menu = bar.querySelector("details");
+    if (menu) {
+      document.addEventListener("click", e => {
+        if (e.target instanceof Node && !menu.contains(e.target)) menu.open = false;
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && menu.open) {
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        }
+      });
+    }
+    const share = bar.querySelector<HTMLButtonElement>("[data-share]");
+    const status = bar.querySelector<HTMLElement>('[role="status"]');
+    let timer: number;
+    share?.addEventListener("click", async () => {
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      const url = import.meta.env.DEV || !canonical ? location.origin + location.pathname : canonical.href;
+      if (navigator.share) {
+        try { await navigator.share({ title: document.title, url }); return; }
+        catch (error) { if (error instanceof Error && error.name === "AbortError") return; }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        if (status) {
+          status.textContent = share.dataset.copied || "";
+          clearTimeout(timer);
+          timer = window.setTimeout(() => { status.textContent = ""; }, 2600);
+        }
+      } catch { window.prompt(share.dataset.link, url); }
+    });
+  }
+</script>

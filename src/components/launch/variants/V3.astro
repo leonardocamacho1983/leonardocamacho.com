@@ -1,4 +1,6 @@
 ---
+import { localizedPath } from "@/lib/locales";
+import { practiceCopy } from "@/components/home/practice-copy";
 import { formatReadTime } from "@/lib/format";
 import type { LaunchVariantProps } from "../types";
 
@@ -73,7 +75,7 @@ const hasCoverlines = coverlines.length > 0;
       </h1>
       <p>{copy.subtitle}</p>
 
-      <form method="POST" action="/api/newsletter/subscribe" data-launch-form>
+      <form method="POST" action="/api/newsletter/subscribe" id="signupForm" data-launch-form>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="source" value={sourceValue} />
         <input type="hidden" name="variant" value={variant} />
@@ -84,12 +86,17 @@ const hasCoverlines = coverlines.length > 0;
 
       <p>{copy.footerNote}</p>
       <a data-launch-latest-link href={archivePath}>{copy.secondaryLink}</a>
+      <a href={localizedPath(locale, "research")}>{practiceCopy[locale].research}</a>
     </aside>
   </section>
 
 </div>
 
 <style>
+  [data-launch-latest-link] + a {
+    margin-inline-start: 1.25em;
+  }
+
   .launch-v3 {
     position: relative;
     width: 100vw;

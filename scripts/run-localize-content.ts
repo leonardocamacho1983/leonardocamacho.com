@@ -171,7 +171,7 @@ const buildFlagshipBodyBlocks = (localizedText: string, locale: LocaleKey): Arra
   });
 
 const getSourceTextForLocalization = (post: PostDetailDTO): string => {
-  if (post.templateVariant === "flagship" || post.translationKey === "managerial-plasticity") {
+  if (post.translationKey === "managerial-plasticity") {
     return serializeFlagshipBodyForLocalization(post.body);
   }
   return stripSeedPlaceholder(extractMarkdownFromPortableText(post.body));
@@ -221,7 +221,7 @@ const main = async (): Promise<void> => {
   const baseSlug = sourcePost.slug || sourcePost.title || sourcePost.id;
   const categoryTranslationKey = sourcePost.category?.translationKey ?? null;
   const contentType = (categoryTranslationKey ?? "insight") as LocalizedContentType;
-  const isFlagship = sourcePost.templateVariant === "flagship" || sourcePost.translationKey === "managerial-plasticity";
+  const isFlagship = sourcePost.translationKey === "managerial-plasticity";
 
   const localeResults: LocalizeContentLocaleResult[] = [];
 

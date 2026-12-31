@@ -15,10 +15,11 @@ import type {
   SiteSettingsDTO,
   WritingPageDTO,
 } from "@/lib/types";
-import type { LocaleKey } from "@/lib/locales";
+import { LOCALES, type LocaleKey } from "@/lib/locales";
 import { getSanityClient, hasSanityConfig } from "./client";
 import {
   ABOUT_PAGE_QUERY,
+  ARCHIVE_POSTS_QUERY,
   CATEGORIES_QUERY,
   HOME_PAGE_QUERY,
   POSTS_QUERY,
@@ -29,7 +30,7 @@ import {
 
 const fetchOrFallback = async <T>(
   query: string,
-  params: Record<string, string>,
+  params: Record<string, string | boolean>,
   fallback: T,
   preview: boolean,
 ): Promise<T> => {
@@ -61,11 +62,27 @@ export const getSiteSettings = async (
     preview,
   );
 
+// A failed CMS request must not replace an unavailable edition with the sample article.
+const useSamples = () => !hasSanityConfig() && import.meta.env?.DEV;
+
 export const getHomePage = async (
   locale: LocaleKey,
   preview = false,
 ): Promise<HomePageDTO> =>
-  fetchOrFallback<HomePageDTO>(HOME_PAGE_QUERY, { locale }, fallbackHomePage(locale), preview);
+  fetchOrFallback<HomePageDTO>(
+    HOME_PAGE_QUERY,
+    { locale, preview },
+    {
+      ...fallbackHomePage(locale),
+      ...(!useSamples() && {
+        heroCtaPost: null,
+        featuredMainPost: null,
+        featuredInsightPost: null,
+        featuredRecentPosts: [],
+      }),
+    },
+    preview,
+  );
 
 export const getAboutPage = async (
   locale: LocaleKey,
@@ -89,15 +106,22 @@ export const getPosts = async (
   locale: LocaleKey,
   preview = false,
 ): Promise<PostCardDTO[]> =>
-  fetchOrFallback<PostCardDTO[]>(POSTS_QUERY, { locale }, fallbackPosts(locale), preview);
+  fetchOrFallback<PostCardDTO[]>(POSTS_QUERY, { locale, preview }, useSamples() ? fallbackPosts(locale) : [], preview);
+
+export const getArchivePosts = async (locale: LocaleKey, preview = false) =>
+  fetchOrFallback<PostCardDTO[]>(ARCHIVE_POSTS_QUERY, { locale, preview }, useSamples() ? fallbackPosts(locale) : [], preview);
 
 export const getPostBySlug = async (
   locale: LocaleKey,
   slug: string,
   preview = false,
 ): Promise<PostDetailDTO | null> => {
+  if (!useSamples()) {
+    return fetchOrFallback<PostDetailDTO | null>(POST_BY_SLUG_QUERY, { locale, slug, preview }, null, preview);
+  }
+
   const fallbackPost = fallbackPosts(locale).find((post) => post.slug === slug);
-  const fallback: PostDetailDTO | null = fallbackPost
+  return fallbackPost
     ? {
         ...fallbackPost,
         body: [
@@ -117,20 +141,18 @@ export const getPostBySlug = async (
         translations: [{ locale, slug: fallbackPost.slug }],
       }
     : null;
-
-  if (!hasSanityConfig()) {
-    return fallback;
-  }
-
-  try {
-    const client = getSanityClient(preview);
-    if (!client) {
-      return fallback;
-    }
-    const result = await client.fetch<PostDetailDTO | null>(POST_BY_SLUG_QUERY, { locale, slug });
-    return result || fallback;
-  } catch (error) {
-    console.warn("Failed to fetch post by slug, using fallback:", error);
-    return fallback;
-  }
 };
+
+// Discovery endpoints must not cache a truncated catalog on CMS errors.
+export async function getPublicCatalog() {
+  const client = getSanityClient(false);
+  if (!client) return null;
+  try {
+    const results = await Promise.all(LOCALES.map(({ key: locale }) =>
+      client.fetch<PostCardDTO[]>(POSTS_QUERY, { locale, preview: false })));
+    return results.flat();
+  } catch {
+    console.warn("Public catalog unavailable");
+    return null;
+  }
+}

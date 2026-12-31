@@ -3,6 +3,7 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Telemetry from "@/components/analytics/Telemetry.astro";
 import { mapHtmlLang } from "@/lib/format";
+import { isEditorialPreview } from "@/lib/insight-edition";
 import { routeFromPath, type LocaleKey } from "@/lib/locales";
 import type { LocaleLinkDTO, SiteSettingsDTO } from "@/lib/types";
 import { absoluteUrl } from "@/lib/seo";
@@ -12,6 +13,7 @@ import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/layout.css";
 import "@/styles/components.css";
+import "@/styles/editorial-header.css";
 
 interface Props {
   locale: LocaleKey;
@@ -28,6 +30,8 @@ interface Props {
     description?: string;
     image?: string;
     imageAlt?: string;
+    imageWidth?: number;
+    imageHeight?: number;
     publishedTime?: string;
     modifiedTime?: string;
     section?: string;
@@ -40,6 +44,8 @@ interface Props {
     imageAlt?: string;
   };
   hideSiteChrome?: boolean;
+  localFonts?: boolean;
+  defaultTheme?: "light" | "dark";
 }
 
 const {
@@ -54,9 +60,16 @@ const {
   openGraph,
   twitter,
   hideSiteChrome = false,
+  localFonts = false,
+  defaultTheme,
 } = Astro.props;
 
+if (isPreview) {
+  Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+}
 const pageTitle = title || settings.seoTitle;
+const editorial = !hideSiteChrome && isEditorialPreview(locale, isPreview);
 const pageDescription = description || settings.seoDescription;
 const canonicalUrl = absoluteUrl(canonicalPath, Astro.url, Astro.request.headers);
 const availableLocaleLinks = localeLinks.filter((link) => link.available !== false);
@@ -71,7 +84,7 @@ const identityOgPage = routeForOg === "about" || routeForOg === "writing" || rou
 const ogTitle = openGraph?.title || pageTitle;
 const ogDescription = openGraph?.description || pageDescription;
 const ogType = openGraph?.type || "website";
-const ogImage = openGraph?.image || absoluteUrl(`/og/${identityOgPage}.png`, Astro.url, Astro.request.headers);
+const ogImage = openGraph?.image || absoluteUrl(`/og/${identityOgPage}.png?locale=${locale}`, Astro.url, Astro.request.headers);
 const ogImageAlt = openGraph?.imageAlt || ogTitle;
 const twitterTitle = twitter?.title || ogTitle;
 const twitterDescription = twitter?.description || ogDescription;
@@ -107,7 +120,8 @@ const defaultStructuredData: Array<Record<string, unknown>> = [
     "@type": "Person",
     "@id": personSchemaId,
     name: settings.siteTitle,
-    url: absoluteUrl(`/${locale}`, Astro.url, Astro.request.headers),
+    url: absoluteUrl(`/${locale}/about`, Astro.url, Astro.request.headers),
+    sameAs: ["https://www.linkedin.com/in/leocamacho/"],
   },
   {
     "@context": "https://schema.org",
@@ -129,7 +143,7 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
 ---
 
 <!doctype html>
-<html lang={htmlLang}>
+<html lang={htmlLang} data-theme={defaultTheme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -138,25 +152,29 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicons/mono-black.svg" />
     <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png" />
     <meta name="theme-color" content="#F6F3EC" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" href={editorialFontsHref} as="style" />
-    <link id={editorialFontsLinkId} href={editorialFontsHref} rel="stylesheet" media="print" />
-    <noscript><link href={editorialFontsHref} rel="stylesheet" /></noscript>
-    <script is:inline>
-      (() => {
-        const link = document.getElementById("editorial-fonts-link");
-        if (link instanceof HTMLLinkElement) {
-          link.addEventListener(
-            "load",
-            () => {
-              link.media = "all";
-            },
-            { once: true },
-          );
-        }
-      })();
-    </script>
+    {!localFonts && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preload" href={editorialFontsHref} as="style" />
+        <link id={editorialFontsLinkId} href={editorialFontsHref} rel="stylesheet" media="print" />
+        <noscript><link href={editorialFontsHref} rel="stylesheet" /></noscript>
+        <script is:inline>
+          (() => {
+            const link = document.getElementById("editorial-fonts-link");
+            if (link instanceof HTMLLinkElement) {
+              link.addEventListener(
+                "load",
+                () => {
+                  link.media = "all";
+                },
+                { once: true },
+              );
+            }
+          })();
+        </script>
+      </>
+    )}
     <link rel="canonical" href={canonicalUrl} />
     {availableLocaleLinks.map((link) => (
       <link
@@ -170,13 +188,18 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
       hreflang="x-default"
       href={absoluteUrl(xDefaultPath, Astro.url, Astro.request.headers)}
     />
+    <meta name="robots" content={isPreview ? "noindex,nofollow" : "index,follow,max-image-preview:large"} />
+    <meta property="og:locale" content={htmlLang.replace("-", "_")} />
+    {availableLocaleLinks.filter(link => link.locale !== locale).map(link => (
+      <meta property="og:locale:alternate" content={mapHtmlLang(link.locale).replace("-", "_")} />
+    ))}
     <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={ogDescription} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content={String(openGraph?.imageWidth ?? 1200)} />
+    <meta property="og:image:height" content={String(openGraph?.imageHeight ?? 630)} />
     <meta property="og:image:alt" content={ogImageAlt} />
     {ogType === "article" && openGraph?.publishedTime ? (
       <meta property="article:published_time" content={openGraph.publishedTime} />
@@ -193,7 +216,7 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
     <meta name="twitter:image" content={twitterImage} />
     <meta name="twitter:image:alt" content={twitterImageAlt} />
     {schemaBlocks.map((item) => (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(item)}></script>
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(item).replaceAll("<", "\\u003c")}></script>
     ))}
     <Telemetry
       enableAutocapture={false}
@@ -212,6 +235,7 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
             root.setAttribute("data-theme", stored);
             return;
           }
+          if (root.hasAttribute("data-theme")) return;
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           root.setAttribute("data-theme", prefersDark ? "dark" : "light");
         } catch {
@@ -221,20 +245,22 @@ const schemaBlocks = [...defaultStructuredData, ...pageStructuredData];
     </script>
   </head>
   <body>
-    <div class="page-shell">
-      {hideSiteChrome ? null : <Header locale={locale} settings={settings} localeLinks={localeLinks} />}
-      <main>
-        {isPreview ? (
-          <div class="container sec-header">
-            <div class="preview-chip">
-              <span>Preview Mode Enabled</span>
-              <a href="/api/exit-preview">Exit</a>
+    <div class="page-shell" data-editorial={editorial || undefined}>
+      <div class="page-content">
+        {hideSiteChrome ? null : <Header locale={locale} settings={settings} localeLinks={localeLinks} editorial={editorial} />}
+        <main>
+          {isPreview ? (
+            <div class="container sec-header">
+              <div class="preview-chip">
+                <span>Preview Mode Enabled</span>
+                <a href="/api/exit-preview">Exit</a>
+              </div>
             </div>
-          </div>
-        ) : null}
-        <slot />
-      </main>
-      {hideSiteChrome ? null : <Footer settings={settings} />}
+          ) : null}
+          <slot />
+        </main>
+      </div>
+      {hideSiteChrome ? null : <Footer settings={settings} editorial={editorial} />}
     </div>
     <script is:inline defer src="/js/microanim.js"></script>
     <Analytics />

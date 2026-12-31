@@ -1,0 +1,53 @@
+---
+import type { InsightEdition } from "@/lib/insight-edition";
+import type { PostDetailDTO } from "@/lib/types";
+import "./archive-insight.css";
+
+interface Props {
+  edition?: InsightEdition | null;
+  post: PostDetailDTO;
+  author: string;
+  archive: string;
+  cover: string;
+  alt: string;
+  position?: string;
+  notesLabel: string;
+}
+const { edition, post, author, archive, cover, alt, position, notesLabel } = Astro.props;
+const notes = post.collectionNotes || [];
+const wide = edition && Astro.url.searchParams.get("capa") === "ampla";
+---
+<div id="lc-insight" class:list={[{ "full-bleed": wide, "text-only": !edition && !cover }]}>
+  <div class="spread">
+    <header class="cover">
+      {edition ? (
+        <picture>
+          <source media="(max-width: 689px)" srcset={edition.landscape.src} />
+          <source media={wide ? "(max-width: 827px), (max-aspect-ratio: 1/1)" : "(max-width: 827px)"} srcset={edition.tall.src} />
+          <img src={edition.portrait.src} width={edition.portrait.width} height={edition.portrait.height}
+            alt={edition.alt} fetchpriority="high" loading="eager" />
+        </picture>
+      ) : cover && <picture><img src={cover} alt={alt} style={{ objectPosition: position }} fetchpriority="high" /></picture>}
+      <div class="rubric">Insight</div>
+      <h1 id="lc-ensaio-title" lang={edition ? "en" : undefined}>{post.title}{post.titleEmphasis && <> <em>{post.titleEmphasis}</em></>}</h1>
+      <p class="byline">{author}</p>
+    </header>
+    <section class="contents" aria-labelledby="notes-title">
+      <p class="thesis">{post.excerpt}</p>
+      <h2 id="notes-title" class="rubric">{notes.length} {notesLabel}</h2>
+      <ol>
+        {notes.map((item, i) => (
+          <li>
+            <a href={archive + "/" + item.slug + (wide ? "?capa=ampla" : "")} id={"nota-" + item.slug}>
+              <span class="number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <span>{item.excerpt || [item.title, item.titleEmphasis].filter(Boolean).join(" ")}</span>
+              <svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none">
+                <path d="M1 8H22M15 1L22 8L15 15" stroke="currentColor" stroke-width="1.25"/>
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</div>

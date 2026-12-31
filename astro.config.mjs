@@ -20,20 +20,8 @@ const parseOrigin = (value) => {
 };
 
 const resolveSiteUrl = () => {
-  const vercelUrl = parseOrigin(process.env.VERCEL_URL);
-  if (vercelUrl) {
-    return vercelUrl;
-  }
-
-  const productionUrl = parseOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL);
-  if (productionUrl) {
-    return productionUrl;
-  }
-
   const configured = parseOrigin(process.env.PUBLIC_SITE_URL);
-  if (configured) {
-    return configured;
-  }
+  if (configured) return configured;
 
   if (process.env.VERCEL === "1") {
     return "https://www.leonardocamacho.com";

@@ -241,49 +241,31 @@
   };
 
   const getConsentCopy = (localeKey) => {
-    const dict = {
-      "en-us": {
-        title: "Privacy, your call.",
-        message:
-          "If you accept, we use lightweight analytics to improve the reading experience. We never sell personal data.",
-        accept: "Allow analytics",
-        reject: "No thanks",
-        policy: "Read privacy policy",
-      },
-      "en-gb": {
-        title: "Privacy, your call.",
-        message:
-          "If you accept, we use lightweight analytics to improve the reading experience. We never sell personal data.",
-        accept: "Allow analytics",
-        reject: "No thanks",
-        policy: "Read privacy policy",
-      },
-      "pt-br": {
-        title: "Privacidade, sua escolha.",
-        message:
-          "Se você aceitar, usamos analytics leves para melhorar a experiência de leitura. Nunca vendemos dados pessoais.",
-        accept: "Permitir analytics",
-        reject: "Agora não",
-        policy: "Ler política de privacidade",
-      },
-      "pt-pt": {
-        title: "Privacidade, a sua escolha.",
-        message:
-          "Se aceitar, usamos analytics leves para melhorar a experiência de leitura. Nunca vendemos dados pessoais.",
-        accept: "Permitir analytics",
-        reject: "Agora não",
-        policy: "Ler política de privacidade",
-      },
-      "fr-fr": {
-        title: "Confidentialité, votre choix.",
-        message:
-          "Si vous acceptez, nous utilisons des analytics légers pour améliorer la lecture. Nous ne vendons jamais de données personnelles.",
-        accept: "Autoriser les analytics",
-        reject: "Pas maintenant",
-        policy: "Lire la politique de confidentialité",
-      },
+    if (localeKey === "pt-br" || localeKey === "pt-pt") {
+      return {
+        label: "Cookies de análise",
+        message: "Com a sua permissão, usamos cookies de análise. Nunca vendemos dados pessoais.",
+        accept: "Aceitar",
+        reject: "Recusar",
+        policy: "Política de privacidade",
+      };
+    }
+    if (localeKey === "fr-fr") {
+      return {
+        label: "Cookies de mesure d’audience",
+        message: "Avec votre accord, nous utilisons des cookies de mesure d’audience. Nous ne vendons jamais vos données.",
+        accept: "Accepter",
+        reject: "Refuser",
+        policy: "Politique de confidentialité",
+      };
+    }
+    return {
+      label: "Analytics cookies",
+      message: "With your permission, we use analytics cookies. We never sell personal data.",
+      accept: "Accept",
+      reject: "Decline",
+      policy: "Privacy policy",
     };
-    return dict[localeKey] || dict["en-us"];
   };
 
   const renderConsentBanner = () => {
@@ -295,18 +277,20 @@
     const banner = document.createElement("aside");
     banner.id = "lcConsentBanner";
     banner.className = "lc-consent-banner";
+    banner.setAttribute("aria-label", copy.label);
     banner.innerHTML = `
-      <div class="lc-consent-banner__text">
-        <p class="lc-consent-banner__title">${copy.title}</p>
-        <p class="lc-consent-banner__copy">${copy.message} <a href="${privacyPath}" class="lc-consent-banner__link">${copy.policy}</a>.</p>
-      </div>
-      <div class="lc-consent-banner__actions">
-        <button type="button" class="lc-consent-banner__btn lc-consent-banner__btn--ghost" id="lcConsentReject">${copy.reject}</button>
-        <button type="button" class="lc-consent-banner__btn lc-consent-banner__btn--primary" id="lcConsentAccept">${copy.accept}</button>
+      <div class="lc-consent-banner__inner">
+        <div class="lc-consent-banner__copy">
+          ${copy.message} <a href="${privacyPath}" class="lc-consent-banner__link">${copy.policy}</a>
+        </div>
+        <div class="lc-consent-banner__actions">
+          <button type="button" class="lc-consent-banner__btn" id="lcConsentReject">${copy.reject}</button>
+          <button type="button" class="lc-consent-banner__btn" id="lcConsentAccept">${copy.accept}</button>
+        </div>
       </div>
     `;
 
-    document.body.appendChild(banner);
+    (document.querySelector("[data-archive-consent]") || document.body).appendChild(banner);
 
     const accept = document.getElementById("lcConsentAccept");
     const reject = document.getElementById("lcConsentReject");

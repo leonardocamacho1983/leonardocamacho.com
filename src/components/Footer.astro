@@ -1,24 +1,26 @@
 ---
 import type { SiteSettingsDTO } from "@/lib/types";
+import { localizedPath } from "@/lib/locales";
+import { profiles } from "@/data/about";
+import { practiceCopy } from "@/components/home/practice-copy";
 
 interface Props {
   settings: SiteSettingsDTO;
+  editorial?: boolean;
 }
 
-const { settings } = Astro.props;
+const { settings, editorial } = Astro.props;
 ---
 
 <footer class="site-footer sec-footer">
   <div class="container">
-    <p class="site-footer__quote">{settings.footerQuote}</p>
+    <p class="site-footer__quote">{profiles[settings.locale].message}</p>
     <div class="site-footer__row">
-      <span>{settings.copyrightLine}</span>
-      <nav class="site-footer__links" aria-label="Social links">
-        {settings.footerLinks.map((link) => (
-          <a href={link.url} target={link.url.startsWith("http") ? "_blank" : undefined} rel={link.url.startsWith("http") ? "noreferrer" : undefined}>
-            {link.label}
-          </a>
-        ))}
+      <span>© {new Date().getFullYear()} {settings.siteTitle}</span>
+      <nav class="site-footer__links" aria-label={practiceCopy[settings.locale].navigation}>
+        {editorial && <a href={localizedPath(settings.locale, "research")}>{practiceCopy[settings.locale].research}</a>}
+        <a href="https://www.linkedin.com/in/leocamacho/" rel="me">LinkedIn</a>
+        <a href="https://github.com/leonardocamacho1983" rel="me">GitHub</a>
       </nav>
     </div>
   </div>

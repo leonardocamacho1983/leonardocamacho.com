@@ -386,3 +386,141 @@
   --shadow-toggle-thumb: 0 2px 8px rgba(0, 0, 0, 0.4), inset -2px -2px 4px rgba(0, 0, 0, 0.1);
   --shadow-search-focus: 0 0 0 3px rgba(184, 86, 79, 0.15);
 }
+
+/* The Archive. Resolve cqw against the container of the consuming element. */
+#lc-ensaio-capa,
+#lc-insight {
+  --paper: light-dark(#f6f3ec, #171a33);
+  --type: light-dark(#211c18, #f4eee4);
+  --rule: light-dark(#cfc6ba, #54546b);
+  --plate: light-dark(#eee9df, #292a44);
+  --ink: light-dark(#29241e, #e5dfd6);
+  --portrait: light-dark(#ebe3d7, #efe8db);
+  --serif: LCPlay, Georgia, serif;
+  --sans: LCDM, "Helvetica Neue", sans-serif;
+  --fig-ink: light-dark(#1a1710, #f5eee4);
+  --fig-rule: light-dark(#b9b3a4, #8f8f9f);
+  --fig-sub: light-dark(#5c5849, #d1c9bf);
+  --fig-wine: light-dark(#6e2535, #fcafa5);
+  --fig-paper: light-dark(#f6f3ec, #22243e);
+  --frame: light-dark(#c6c1b2, #60637c);
+  --a: light-dark(#782d40, #f3b1a4);
+  --b: light-dark(#cfae76, #dec08d);
+  --c: light-dark(#b6c6c3, #a4c7cf);
+  --on-a: light-dark(#fffaf4, #2b1520);
+  --on-b: #261d18;
+  --on-c: #1c292a;
+  --first: light-dark(#d9c4c1, #624553);
+  --second: light-dark(#e7dfcd, #4e4b4e);
+  --third: light-dark(#cad6d2, #354e57);
+  --sw1: light-dark(#79374a, #ffc3bd);
+  --sw2: light-dark(#907441, #e2c798);
+  --sw3: light-dark(#456662, #9bdbd2);
+  --plot: clamp(11px, 1.48cqw, 11.55px);
+  --tag: clamp(11px, 1.75cqw, 13.6px);
+  --reading: light-dark(#423e37, #dedbd7);
+  --press: light-dark(#6e2535, #fcafa5);
+
+  --archive-panorama: clamp(300px, min(47vw, 66svh), 820px);
+  --archive-panorama-mobile: clamp(250px, 43svh, 410px);
+  --archive-opening: clamp(39px, 6.4cqw, 82px);
+  --archive-standfirst: clamp(20px, 2cqw, 26px);
+  --archive-on-photo: #fffaf2;
+  --archive-fixed-paper: #f6f3ec;
+  --archive-sheet: 1000px;
+  --archive-reading: 692px;
+  --archive-figure: 792px;
+  --archive-circle: 50%;
+  --archive-caption: 12.5px;
+  --archive-small: 12px;
+  --archive-caption-index: 10px;
+  --archive-control: 13px;
+  --archive-secondary: 14px;
+  --archive-credit: 16px;
+  --archive-source: 11.5px;
+  --archive-lineart: 15px;
+
+  --archive-mast-height: clamp(63px, 8.4cqw, 86px);
+  --archive-mast-label: clamp(17px, 2.25cqw, 24px);
+  --archive-logo: clamp(148px, 22.25cqw, 213px);
+  --archive-logo-mobile: clamp(123px, 41cqw, 175px);
+  --archive-gutter: clamp(16px, 5cqw, 54px);
+  --archive-bottom: clamp(36px, 7cqw, 76px);
+  --archive-front-inset: clamp(30px, 4.15cqw, 43px);
+  --archive-front-space: clamp(36px, 5.4cqw, 58px);
+  --archive-intro-inset: clamp(12px, 2.3cqw, 23px);
+  --archive-title: clamp(36px, 5.56cqw, 56px);
+  --archive-excerpt-space: clamp(20px, 2.6cqw, 27px);
+  --archive-excerpt: clamp(17px, 2.05cqw, 20px);
+  --archive-author-space: clamp(24px, 3.5cqw, 40px);
+  --archive-author: clamp(14px, 1.6cqw, 16px);
+  --archive-portrait: clamp(47px, 5.65cqw, 57px);
+  --archive-cover-height: clamp(345px, 43cqw, 448px);
+  --archive-front-inset-mobile: clamp(32px, 7cqw, 47px);
+  --archive-front-space-mobile: clamp(32px, 6cqw, 44px);
+  --archive-title-mobile: clamp(32px, 9.7cqw, 53px);
+  --archive-excerpt-mobile: clamp(17px, 3.4cqw, 20px);
+  --archive-body: clamp(17px, 1.82cqw, 18.5px);
+  --archive-paragraph-space: clamp(22px, 2.7cqw, 28px);
+  --archive-initial: clamp(72px, 8.8cqw, 87px);
+  --archive-heading: clamp(28px, 3.7cqw, 36px);
+  --archive-heading-before: clamp(50px, 6.6cqw, 74px);
+  --archive-heading-after: clamp(18px, 2.65cqw, 26px);
+  --archive-question: clamp(20px, 2.6cqw, 24px);
+  --archive-question-space: clamp(35px, 5.6cqw, 56px);
+  --archive-question-inset: clamp(20px, 3cqw, 29px);
+
+  --archive-figure-space: clamp(43px, 6.9cqw, 68px);
+  --archive-figure-intro: clamp(13px, 2.05cqw, 14px);
+  --archive-pair-title: clamp(12px, 1.9cqw, 13px);
+  --archive-pair-copy: clamp(12px, 2cqw, 13px);
+  --archive-links-key: clamp(11px, 1.72cqw, 12px);
+  --archive-frame-y: clamp(24px, 5.56cqw, 44px);
+  --archive-frame-x: clamp(20px, 4.85cqw, 39px);
+  --archive-breakdown-gap: clamp(12px, 3.4cqw, 27px);
+  --archive-year-gap: clamp(11px, 2.6cqw, 21px);
+  --archive-frame-x-mobile: clamp(10px, 3cqw, 16px);
+
+  /* Compensate for SVG viewBox scaling at the narrow end of each layout. */
+  --archive-invest-min: calc(25px - 2cqw);
+  --archive-invest-min-mobile: calc(26px - 4cqw);
+  --archive-invest-node: max(13.5px, var(--archive-invest-min));
+  --archive-invest-label: max(11px, var(--archive-invest-min));
+  --archive-invest-note: max(12px, var(--archive-invest-min));
+  --archive-invest-budget: max(11.5px, var(--archive-invest-min));
+  --archive-invest-note-mobile: max(12px, var(--archive-invest-min-mobile));
+  --archive-invest-budget-mobile: max(11.5px, var(--archive-invest-min-mobile));
+}
+
+/* Pesquisa · special issue */
+html:has(#pesquisa) {
+  --paper: light-dark(#f6f3ec, #171a33);
+  --ink: light-dark(#1a1410, #f6f1e8);
+  --wine: light-dark(#771f2e, #ffa99c);
+  --sub: light-dark(#635950, #ccc5be);
+  --hairline: light-dark(#b4ab9e, #636479);
+}
+#pesquisa {
+  --display: PesquisaPlay, Georgia, serif;
+  --ui: PesquisaSans, "Helvetica Neue", sans-serif;
+  --book: Georgia, "Times New Roman", serif;
+  --sheet: min(92%, 1336px);
+  --lead-title: clamp(44px, 8.15vw, 119px);
+  --lead-title-mobile: min(15vw, 83px);
+  --lead-deck: clamp(17px, 1.95vw, 28px);
+  --mast-title: clamp(34px, 4vw, 58px);
+  --mast-mobile: clamp(22px, 6.4vw, 36px);
+  --section-title: clamp(36px, 4.5vw, 59px);
+  --story-title: clamp(37px, 5.25vw, 66px);
+  --entry-title: clamp(23px, 2.85vw, 41px);
+  --story-subtitle: clamp(26px, 3.15vw, 38px);
+  --chapter-no: clamp(44px, 6.7vw, 84px);
+  --book-text: clamp(20px, 1.95vw, 24px);
+  --initial: clamp(68px, 6.6vw, 82px);
+  --reference-text: clamp(17px, 1.62vw, 20px);
+  --navigation: clamp(15px, 1.65vw, 21px);
+  --nav-mobile: clamp(12px, 3.4vw, 16px);
+  --chapter-space: clamp(40px, 6.8vw, 90px);
+  --nav-height: clamp(50px, 4.8vw, 62px);
+  --case-key: clamp(28px, 3.1vw, 38px);
+}

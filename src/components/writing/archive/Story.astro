@@ -1,0 +1,52 @@
+---
+import { ArrowRightIcon } from "@sanity/icons";
+import cover from "@/assets/archive/vendas-capa.webp";
+import mobileCover from "@/assets/archive/vendas-celular.webp";
+import type { Story } from "./catalog";
+import { practiceCopy } from "@/components/home/practice-copy";
+import { archiveCopy } from "./archive-copy";
+import Bookmark from "./Bookmark.astro";
+import type { LocaleKey } from "@/lib/locales";
+
+interface Props {
+  story: Story;
+  locale: LocaleKey;
+  placement: "research" | "selection" | "lead" | "rail" | "feature" | "row";
+}
+const { story, locale, placement } = Astro.props;
+const copy = archiveCopy[locale];
+const research = placement === "research";
+const title = [story.title, story.emphasis].filter(Boolean).join(" ");
+const search = [title, story.excerpt, story.question, story.topics, story.label].filter(Boolean).join(" ");
+const sizes = placement === "lead" ? "(max-width: 620px) 90vw, (max-width: 940px) 34vw, 27vw"
+  : placement === "rail" || placement === "selection" ? "190px" : "(max-width: 620px) 90vw, 30vw";
+---
+<article class:list={["archive-item", placement, {"has-art": story.art}]}
+  data-search={search} data-category={story.category}
+  data-in-collection={story.grouped || undefined} hidden={story.grouped}>
+  <div class="story-layout">
+    {research && <picture class="art">
+      <source media="(max-width: 600px)" srcset={mobileCover.src} />
+      <img src={cover.src} alt={story.art?.alt} width={cover.width} height={cover.height} fetchpriority="high" />
+    </picture>}
+    {!research && story.art && <div class="art">
+      <img src={story.art.src} srcset={story.art.srcset} sizes={sizes} alt={story.art.alt}
+        loading={placement === "feature" || placement === "row" ? "lazy" : "eager"} fetchpriority={placement === "lead" ? "high" : "auto"} />
+    </div>}
+    <div class="story-body">
+      <div class="byline">
+        <span>{story.label}</span>
+        <span>{story.detail}</span>
+        {story.date && <span class="story-date">{story.date}</span>}
+        {!research && <Bookmark {locale} href={story.href} {title} />}
+      </div>
+      <h2 lang={story.lang}><a href={story.href}>{story.title}{story.emphasis && <> <em>{story.emphasis}</em></>}</a></h2>
+      {story.excerpt && <p>{story.excerpt}{story.question && <> <span>{story.question}</span></>}</p>}
+      {research && <div class="cover-actions">
+        <span class="read-on">{practiceCopy[locale].read} <ArrowRightIcon aria-hidden="true" /></span>
+        <Bookmark {locale} href={story.href} {title} />
+      </div>}
+      {placement === "lead" && <span class="read-on">{copy.read}<ArrowRightIcon aria-hidden="true" /></span>}
+    </div>
+  </div>
+</article>

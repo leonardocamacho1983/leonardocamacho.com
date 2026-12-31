@@ -1,5 +1,7 @@
+import { validateTemplate } from "../../../src/lib/article-template";
 import { createClient, type SanityClient } from "@sanity/client";
 import type { LocaleKey } from "../../../src/lib/locales";
+import type { ArticleTemplate } from "../../../src/lib/types";
 import { getFirstCategoryRef, getPostById } from "./read";
 import { validateDraftInternalLinkPreflight } from "./internalLinking";
 
@@ -13,7 +15,7 @@ export interface DraftPostInput {
   bodyBlocks?: Array<Record<string, unknown>>;
   editorialPlan?: DraftEditorialPlanInput;
   contentType?: "essay" | "insight" | "research" | "note";
-  templateVariant?: "standard" | "flagship";
+  templateVariant?: ArticleTemplate;
   flagshipHeroMode?: "image" | "illustration";
   titleEmphasis?: string;
   seoTitle?: string;
@@ -277,7 +279,7 @@ export const createDraftPost = async (input: DraftPostInput): Promise<DraftWrite
     _type: "post",
     locale: input.locale,
     translationKey,
-    templateVariant: input.templateVariant || "standard",
+    templateVariant: input.templateVariant || "auto",
     title: sanitize(input.title),
     titleEmphasis: input.titleEmphasis ? sanitize(input.titleEmphasis) : undefined,
     slug: { current: slug },
@@ -345,6 +347,9 @@ export const publishDraft = async (input: PublishDraftInput): Promise<PublishDra
   if (!draft) {
     throw new Error(`Draft not found: ${draftId}`);
   }
+
+  const error = await validateTemplate(draft, (query, params) => client.fetch(query, params));
+  if (error) throw new Error(`[code=invalid_article_template] ${error}`);
 
   const internalLinkPreflight = validateDraftInternalLinkPreflight(draft);
   if (!internalLinkPreflight.ok) {

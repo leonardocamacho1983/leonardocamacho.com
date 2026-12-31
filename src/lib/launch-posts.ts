@@ -17,26 +17,24 @@ const dedupePosts = (posts: PostCardDTO[]): PostCardDTO[] => {
 
 export const getLaunchPosts = (posts: PostCardDTO[]): PostCardDTO[] => {
   const sorted = [...posts].sort((left, right) => postTimestamp(right) - postTimestamp(left));
-  const flagship = sorted.filter((post) => post.templateVariant === "flagship");
+  // The historical launch window is independent of how each story opens.
+  const launchLead = sorted.filter((post) => post.translationKey === "managerial-plasticity");
   const curated = sorted.filter((post) => post.featuredOnHome || post.featuredInArchive);
 
-  if (flagship.length > 0) {
-    const launchStart = Math.min(...flagship.map((post) => postTimestamp(post)));
+  if (launchLead.length > 0) {
+    const launchStart = Math.min(...launchLead.map((post) => postTimestamp(post)));
     const launchWindowPosts = sorted.filter(
       (post) => postTimestamp(post) >= launchStart,
     );
     const launchWindowCurated = launchWindowPosts.filter(
       (post) => post.featuredOnHome || post.featuredInArchive,
     );
-    const launchWindowRemainder = launchWindowPosts.filter(
-      (post) => post.templateVariant !== "flagship" && postTimestamp(post) >= launchStart,
-    );
 
     return dedupePosts([
-      ...flagship,
+      ...launchLead,
       // A featured essay leads the list without displacing the other published essays.
       ...launchWindowCurated,
-      ...launchWindowRemainder,
+      ...launchWindowPosts,
     ]);
   }
 

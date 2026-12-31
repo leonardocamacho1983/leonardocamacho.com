@@ -37,11 +37,23 @@ export interface CategoryDTO {
   order: number;
 }
 
+export type ReadingTemplate = "typographic" | "flagship" | "archive" | "collection";
+export type ArticleTemplate = ReadingTemplate | "auto" | "standard";
+
+export type CollectionNote = Pick<PostCardDTO, "slug" | "title" | "titleEmphasis" | "excerpt">;
+export interface NoteCollection {
+  slug: string;
+  title: string;
+  titleEmphasis?: string;
+  notes: CollectionNote[];
+}
+
 export interface PostCardDTO {
   id: string;
   locale: LocaleKey;
   translationKey: string;
-  templateVariant?: "standard" | "flagship";
+  templateVariant?: ArticleTemplate;
+  noteSlugs?: string[] | null;
   title: string;
   titleEmphasis?: string;
   slug: string;
@@ -69,6 +81,8 @@ export interface PostDetailDTO extends PostCardDTO {
         svgCode?: string;
       }
   >;
+  collectionNotes?: CollectionNote[] | null;
+  parentCollection?: NoteCollection | null;
   flagshipHeroMode?: "image" | "illustration";
   editorialPlan?: {
     clusterRole?: "pillar" | "support" | "bridge";
