@@ -14,6 +14,11 @@ const check = (ok, path, reason) => { if (!ok) failures.push({ path, reason }); 
 const pages = new Map(), groups = new Map(), images = new Set();
 const allLinks = [];
 const welcome = ["/welcome", "/pt-br/welcome", "/pt/welcome", "/fr/welcome"];
+const aliases = {
+  "/pesquisa": "/pt-br/research", "/recherche": "/fr-fr/research",
+  "/pt-br/pesquisa": "/pt-br/research", "/pt-pt/pesquisa": "/pt-pt/research",
+  "/fr-fr/recherche": "/fr-fr/research",
+};
 const confirmations = welcome.map(path => path.replace("welcome", "confirmed"));
 const locs = xml => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 async function get(path) {
@@ -135,6 +140,16 @@ for (const [path, page] of pages) {
     check(dest && dest.key === page.key && [...page.alternate].every(([l,url]) => dest.alternate.get(l) === url), path, "non-reciprocal alternate " + lang);
   }
 }
+for (const [path, expected] of Object.entries(aliases)) {
+  try {
+    const res = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(15000) });
+    const location = res.headers.get("location");
+    const target = location && new URL(location, origin);
+    check([301, 308].includes(res.status) && target?.origin === origin && target.pathname === expected &&
+      pages.has(expected), path, "incorrect research redirect");
+    await res.body?.cancel();
+  } catch (err) { failures.push({ path, reason: err.message }); }
+}
 for (const path of confirmations) {
   check(!paths.includes(path), path, "confirmation listed in sitemap");
   try {
@@ -171,6 +186,6 @@ if (testImages) {
 }
 const posts = [...groups.values()].reduce((n, group) => n + group.size, 0);
 const report = { origin, checkedAt: new Date().toISOString(), urls: urls.length, pages: pages.size, posts,
-  families: groups.size, links: allLinks.length, images: images.size, testedImages: testImages, failures };
+  families: groups.size, researchRedirects: Object.keys(aliases).length, confirmations: confirmations.length, links: allLinks.length, images: images.size, testedImages: testImages, failures };
 console.log(JSON.stringify(report, null, 2));
 if (failures.length) process.exitCode = 1;

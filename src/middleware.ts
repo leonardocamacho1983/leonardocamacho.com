@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { DEFAULT_LOCALE, localizedPath, isLocale, type LocaleKey } from "@/lib/locales";
+import { DEFAULT_LOCALE, isLocale, type LocaleKey } from "@/lib/locales";
 
 const LOCALE_COOKIE = "lc_locale";
 
@@ -44,6 +44,7 @@ const EXACT_ALIASES = new Set([
   "/",
   "/about",
   "/privacy",
+  "/research",
   "/writing",
   "/launch",
   "/launch/archive",
@@ -124,13 +125,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (shouldBypass(pathname, request.method)) {
     return next();
-  }
-
-  if (["/pesquisa", "/pt-br/pesquisa", "/pt-pt/pesquisa", "/fr-fr/recherche", "/research"].includes(pathname.replace(/\/$/, ""))) {
-    const preferred = detectLocale(request, cookies.get(LOCALE_COOKIE)?.value?.toLowerCase());
-    const language = pathname.startsWith("/fr-fr/") ? "fr-fr" : pathname.startsWith("/pt-pt/") ? "pt-pt"
-      : pathname.startsWith("/research") ? preferred : "pt-br";
-    return context.redirect(localizedPath(language, "research") + url.search, 302);
   }
 
   const first = getFirstPathSegment(pathname).toLowerCase();

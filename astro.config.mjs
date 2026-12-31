@@ -33,6 +33,14 @@ const resolveSiteUrl = () => {
 export default defineConfig({
   site: resolveSiteUrl(),
   output: "server",
+  // Vercel must match these URLs before an Astro middleware can run.
+  redirects: {
+    "/pt-br/pesquisa": "/pt-br/research",
+    "/pt-pt/pesquisa": "/pt-pt/research",
+    "/fr-fr/recherche": "/fr-fr/research",
+    "/pesquisa": "/pt-br/research",
+    "/recherche": "/fr-fr/research",
+  },
   adapter: vercel(),
   devToolbar: {
     enabled: false,
